@@ -1,0 +1,1 @@
+python lab/ch01/minimal_jsonrpc.py

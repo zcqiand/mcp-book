@@ -1,0 +1,970 @@
+[
+  {
+    "title": "代码清单1-1: 最小 JSON-RPC server 端（教学片段）",
+    "lang": "python",
+    "chapter_file": "chapter-001.md",
+    "line": 101,
+    "extracted_file": "src\\代码清单1-1_ 最小 JSON-RPC server 端（教学片段）.py",
+    "source": "code/mcp-book/lab/ch01/minimal_jsonrpc.py"
+  },
+  {
+    "title": "代码清单1-2: 最小 JSON-RPC client 端（教学片段）",
+    "lang": "python",
+    "chapter_file": "chapter-001.md",
+    "line": 151,
+    "extracted_file": "src\\代码清单1-2_ 最小 JSON-RPC client 端（教学片段）.py",
+    "source": "code/mcp-book/lab/ch01/minimal_jsonrpc.py"
+  },
+  {
+    "title": "代码清单1-3: 运行最小 JSON-RPC 手写件",
+    "lang": "bash",
+    "chapter_file": "chapter-001.md",
+    "line": 200,
+    "extracted_file": "src\\代码清单1-3_ 运行最小 JSON-RPC 手写件.sh",
+    "source": null
+  },
+  {
+    "title": "代码清单3-1: 最小 tools server（mcp==2.3.0）",
+    "lang": "python",
+    "chapter_file": "chapter-003.md",
+    "line": 60,
+    "extracted_file": "src\\代码清单3-1_ 最小 tools server（mcp==2.3.0）.py",
+    "source": "code/mcp-book/lab/ch03/server_tools.py"
+  },
+  {
+    "title": "代码清单3-2: 最小 resources server（mcp==2.3.0）",
+    "lang": "python",
+    "chapter_file": "chapter-003.md",
+    "line": 101,
+    "extracted_file": "src\\代码清单3-2_ 最小 resources server（mcp==2.3.0）.py",
+    "source": "code/mcp-book/lab/ch03/server_resources.py"
+  },
+  {
+    "title": "代码清单3-3: 最小 prompts server（mcp==2.3.0）",
+    "lang": "python",
+    "chapter_file": "chapter-003.md",
+    "line": 127,
+    "extracted_file": "src\\代码清单3-3_ 最小 prompts server（mcp==2.3.0）.py",
+    "source": "code/mcp-book/lab/ch03/server_prompts.py"
+  },
+  {
+    "title": "代码清单3-4: 三个最小 server 的运行验证",
+    "lang": "bash",
+    "chapter_file": "chapter-003.md",
+    "line": 152,
+    "extracted_file": "src\\代码清单3-4_ 三个最小 server 的运行验证.sh",
+    "source": null
+  },
+  {
+    "title": "代码清单4-1: 查询 server（一）：server 实例与演示数据",
+    "lang": "python",
+    "chapter_file": "chapter-004.md",
+    "line": 44,
+    "extracted_file": "src\\代码清单4-1_ 查询 server（一）：server 实例与演示数据.py",
+    "source": "code/mcp-book/lab/ch04/server.py"
+  },
+  {
+    "title": "代码清单4-2: 查询 server（二）：实验室清单工具",
+    "lang": "python",
+    "chapter_file": "chapter-004.md",
+    "line": 105,
+    "extracted_file": "src\\代码清单4-2_ 查询 server（二）：实验室清单工具.py",
+    "source": "code/mcp-book/lab/ch04/server.py"
+  },
+  {
+    "title": "代码清单4-3: 查询 server（三）：检测记录查询工具",
+    "lang": "python",
+    "chapter_file": "chapter-004.md",
+    "line": 122,
+    "extracted_file": "src\\代码清单4-3_ 查询 server（三）：检测记录查询工具.py",
+    "source": "code/mcp-book/lab/ch04/server.py"
+  },
+  {
+    "title": "代码清单4-4: 查询 server（四）：启动入口",
+    "lang": "python",
+    "chapter_file": "chapter-004.md",
+    "line": 154,
+    "extracted_file": "src\\代码清单4-4_ 查询 server（四）：启动入口.py",
+    "source": "code/mcp-book/lab/ch04/server.py"
+  },
+  {
+    "title": "代码清单4-5: 从安装到调用的全流程命令",
+    "lang": "bash",
+    "chapter_file": "chapter-004.md",
+    "line": 171,
+    "extracted_file": "src\\代码清单4-5_ 从安装到调用的全流程命令.sh",
+    "source": null
+  },
+  {
+    "title": "代码清单5-1: Claude Code 的项目级接入配置（.mcp.json）",
+    "lang": "json",
+    "chapter_file": "chapter-005.md",
+    "line": 28,
+    "extracted_file": "src\\代码清单5-1_ Claude Code 的项目级接入配置（.mcp.json）.json",
+    "source": "code/mcp-book/.mcp.json"
+  },
+  {
+    "title": "代码清单5-2: Claude Desktop 的配置样例（claude_desktop_config.json）",
+    "lang": "json",
+    "chapter_file": "chapter-005.md",
+    "line": 67,
+    "extracted_file": "src\\代码清单5-2_ Claude Desktop 的配置样例（claude_desktop_config.json）.json",
+    "source": "code/mcp-book/lab/ch05/client_config/claude_desktop_config.example.json"
+  },
+  {
+    "title": "代码清单6-1: stdio 传输的 server 正件（server_stdio.py）",
+    "lang": "python",
+    "chapter_file": "chapter-006.md",
+    "line": 32,
+    "extracted_file": "src\\代码清单6-1_ stdio 传输的 server 正件（server_stdio.py）.py",
+    "source": "code/mcp-book/lab/ch06/server_stdio.py"
+  },
+  {
+    "title": "代码清单6-4: 故障件与正件的差异段（echo_payload 的注册形态）",
+    "lang": "python",
+    "chapter_file": "chapter-006.md",
+    "line": 259,
+    "extracted_file": "src\\代码清单6-4_ 故障件与正件的差异段（echo_payload 的注册形态）.py",
+    "source": "code/mcp-book/lab/ch06/server_stdio_fault.py"
+  },
+  {
+    "title": "代码清单8-1: 报文捕获脚本核心段（节选，capture_tools_call.py）",
+    "lang": "python",
+    "chapter_file": "chapter-008.md",
+    "line": 26,
+    "extracted_file": "src\\代码清单8-1_ 报文捕获脚本核心段（节选，capture_tools_call.py）.py",
+    "source": "code/mcp-book/lab/ch08/capture_tools_call.py"
+  },
+  {
+    "title": "代码清单9-1: 改造前 stdio 版关键段（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-009.md",
+    "line": 37,
+    "extracted_file": "src\\代码清单9-1_ 改造前 stdio 版关键段（节选）.py",
+    "source": "code/mcp-book/lab/ch04/server.py"
+  },
+  {
+    "title": "代码清单9-2: 改造后 Streamable HTTP 版（全文）",
+    "lang": "python",
+    "chapter_file": "chapter-009.md",
+    "line": 78,
+    "extracted_file": "src\\代码清单9-2_ 改造后 Streamable HTTP 版（全文）.py",
+    "source": "code/mcp-book/lab/ch09/server_http.py"
+  },
+  {
+    "title": "代码清单10-1: 生命周期示例的服务形态段（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-010.md",
+    "line": 54,
+    "extracted_file": "src\\代码清单10-1_ 生命周期示例的服务形态段（节选）.py",
+    "source": "code/mcp-book/lab/ch10/lifecycle_demo.py"
+  },
+  {
+    "title": "代码清单10-2: 生命周期示例的编排段（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-010.md",
+    "line": 79,
+    "extracted_file": "src\\代码清单10-2_ 生命周期示例的编排段（节选）.py",
+    "source": "code/mcp-book/lab/ch10/lifecycle_demo.py"
+  },
+  {
+    "title": "代码清单10-3: 断线重连实验 server 的参数面（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-010.md",
+    "line": 144,
+    "extracted_file": "src\\代码清单10-3_ 断线重连实验 server 的参数面（节选）.py",
+    "source": "code/mcp-book/lab/ch10/reconnect_exp/server.py"
+  },
+  {
+    "title": "代码清单11-1: 能力协商的声明面（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-011.md",
+    "line": 48,
+    "extracted_file": "src\\代码清单11-1_ 能力协商的声明面（节选）.py",
+    "source": "code/mcp-book/lab/ch11/capability_exp.py"
+  },
+  {
+    "title": "代码清单11-2: 能力开关实验的两只客户端",
+    "lang": "python",
+    "chapter_file": "chapter-011.md",
+    "line": 100,
+    "extracted_file": "src\\代码清单11-2_ 能力开关实验的两只客户端.py",
+    "source": "code/mcp-book/lab/ch11/capability_exp.py"
+  },
+  {
+    "title": "代码清单11-3: 多 revision 能力清单对照段",
+    "lang": "python",
+    "chapter_file": "chapter-011.md",
+    "line": 141,
+    "extracted_file": "src\\代码清单11-3_ 多 revision 能力清单对照段.py",
+    "source": "code/mcp-book/lab/ch11/capability_exp.py"
+  },
+  {
+    "title": "代码清单12-1: 演示数据与错误负载构造器（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-012.md",
+    "line": 40,
+    "extracted_file": "src\\代码清单12-1_ 演示数据与错误负载构造器（节选）.py",
+    "source": "code/mcp-book/lab/ch12/toolset_errors.py"
+  },
+  {
+    "title": "代码清单12-2: 错误分支工具（query_sample 与 submit_test_result，节选）",
+    "lang": "python",
+    "chapter_file": "chapter-012.md",
+    "line": 63,
+    "extracted_file": "src\\代码清单12-2_ 错误分支工具（query_sample 与 submit_test_result，节选）.py",
+    "source": "code/mcp-book/lab/ch12/toolset_errors.py"
+  },
+  {
+    "title": "代码清单12-3: 故意失败用例（deliberate_fail，节选）",
+    "lang": "python",
+    "chapter_file": "chapter-012.md",
+    "line": 130,
+    "extracted_file": "src\\代码清单12-3_ 故意失败用例（deliberate_fail，节选）.py",
+    "source": "code/mcp-book/lab/ch12/toolset_errors.py"
+  },
+  {
+    "title": "代码清单12-5: 同一工具的两版注册面（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-012.md",
+    "line": 200,
+    "extracted_file": "src\\代码清单12-5_ 同一工具的两版注册面（节选）.py",
+    "source": "code/mcp-book/lab/ch12/schema_ab_exp/server_pair.py"
+  },
+  {
+    "title": "代码清单13-1: 周报数据与三个资源的注册面（lab/ch13/report_resource.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-013.md",
+    "line": 37,
+    "extracted_file": "src\\代码清单13-1_ 周报数据与三个资源的注册面（lab_ch13_report_resource.py 节选）.py",
+    "source": "lab/ch13/report_resource.py"
+  },
+  {
+    "title": "代码清单13-2: 周报提交工具与客户端订阅（lab/ch13/report_resource.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-013.md",
+    "line": 81,
+    "extracted_file": "src\\代码清单13-2_ 周报提交工具与客户端订阅（lab_ch13_report_resource.py 节选）.py",
+    "source": "lab/ch13/report_resource.py"
+  },
+  {
+    "title": "代码清单13-3: 客户端订阅段（同文件 STAGE-3 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-013.md",
+    "line": 97,
+    "extracted_file": "src\\代码清单13-3_ 客户端订阅段（同文件 STAGE-3 节选）.py",
+    "source": "lab/ch13/report_resource.py"
+  },
+  {
+    "title": "代码清单13-4: 提示模板集的注册面（lab/ch13/prompt_templates.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-013.md",
+    "line": 150,
+    "extracted_file": "src\\代码清单13-4_ 提示模板集的注册面（lab_ch13_prompt_templates.py 节选）.py",
+    "source": "lab/ch13/prompt_templates.py"
+  },
+  {
+    "title": "代码清单14-1: token 三元组与密钥常量（lab/ch14/server_auth.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-014.md",
+    "line": 46,
+    "extracted_file": "src\\代码清单14-1_ token 三元组与密钥常量（lab_ch14_server_auth.py 节选）.py",
+    "source": "lab/ch14/server_auth.py"
+  },
+  {
+    "title": "代码清单14-2: 鉴权面开关、错误负载与工具级 scope 门禁（lab/ch14/server_auth.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-014.md",
+    "line": 65,
+    "extracted_file": "src\\代码清单14-2_ 鉴权面开关、错误负载与工具级 scope 门禁（lab_ch14_server_auth.py 节选）.py",
+    "source": "lab/ch14/server_auth.py"
+  },
+  {
+    "title": "代码清单14-3: PyJWT 验签器（lab/ch14/server_auth.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-014.md",
+    "line": 111,
+    "extracted_file": "src\\代码清单14-3_ PyJWT 验签器（lab_ch14_server_auth.py 节选）.py",
+    "source": "lab/ch14/server_auth.py"
+  },
+  {
+    "title": "代码清单14-4: server 工厂：鉴权配置与三个工具（lab/ch14/server_auth.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-014.md",
+    "line": 167,
+    "extracted_file": "src\\代码清单14-4_ server 工厂：鉴权配置与三个工具（lab_ch14_server_auth.py 节选）.py",
+    "source": "lab/ch14/server_auth.py"
+  },
+  {
+    "title": "代码清单14-5: token 签发与三类坏 token 构造（lab/ch14/server_auth.py 节选）",
+    "lang": "python",
+    "chapter_file": "chapter-014.md",
+    "line": 257,
+    "extracted_file": "src\\代码清单14-5_ token 签发与三类坏 token 构造（lab_ch14_server_auth.py 节选）.py",
+    "source": "lab/ch14/server_auth.py"
+  },
+  {
+    "title": "代码清单15-2: 业务主链四实体定义节选",
+    "lang": "python",
+    "chapter_file": "chapter-015.md",
+    "line": 234,
+    "extracted_file": "src\\代码清单15-2_ 业务主链四实体定义节选.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/entities.py"
+  },
+  {
+    "title": "代码清单15-3: 组合根 create_app 关键段",
+    "lang": "python",
+    "chapter_file": "chapter-015.md",
+    "line": 293,
+    "extracted_file": "src\\代码清单15-3_ 组合根 create_app 关键段.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/app.py"
+  },
+  {
+    "title": "代码清单16-1: samples_api.py 全部 6 个端点的路由面（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-016.md",
+    "line": 64,
+    "extracted_file": "src\\代码清单16-1_ samples_api.py 全部 6 个端点的路由面（节选）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/samples_api.py"
+  },
+  {
+    "title": "代码清单16-2: test_records_api.py 关键端点：读面代表与判定流转（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-016.md",
+    "line": 97,
+    "extracted_file": "src\\代码清单16-2_ test_records_api.py 关键端点：读面代表与判定流转（节选）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/test_records_api.py"
+  },
+  {
+    "title": "代码清单16-3: summary_api.py 统计报表两端点（近全文）",
+    "lang": "python",
+    "chapter_file": "chapter-016.md",
+    "line": 124,
+    "extracted_file": "src\\代码清单16-3_ summary_api.py 统计报表两端点（近全文）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/summary_api.py"
+  },
+  {
+    "title": "代码清单17-1: Samples 实体（冻结 tag 实码摘录）",
+    "lang": "python",
+    "chapter_file": "chapter-017.md",
+    "line": 44,
+    "extracted_file": "src\\代码清单17-1_ Samples 实体（冻结 tag 实码摘录）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/entities.py"
+  },
+  {
+    "title": "代码清单17-2: 仓内样品查询实现节选（impl 层）",
+    "lang": "python",
+    "chapter_file": "chapter-017.md",
+    "line": 90,
+    "extracted_file": "src\\代码清单17-2_ 仓内样品查询实现节选（impl 层）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/impl/samples_impl.py"
+  },
+  {
+    "title": "代码清单17-3: 工具层：import 链与会话三件套（server 构造）",
+    "lang": "python",
+    "chapter_file": "chapter-017.md",
+    "line": 132,
+    "extracted_file": "src\\代码清单17-3_ 工具层：import 链与会话三件套（server 构造）.py",
+    "source": "code/mcp-book/lab/ch17/tools_sample_query.py"
+  },
+  {
+    "title": "代码清单17-4: list_samples 工具全函数（分页真切片+关键字过滤）",
+    "lang": "python",
+    "chapter_file": "chapter-017.md",
+    "line": 181,
+    "extracted_file": "src\\代码清单17-4_ list_samples 工具全函数（分页真切片+关键字过滤）.py",
+    "source": "code/mcp-book/lab/ch17/tools_sample_query.py"
+  },
+  {
+    "title": "代码清单17-5: get_sample 工具全函数（详情+委托单面）",
+    "lang": "python",
+    "chapter_file": "chapter-017.md",
+    "line": 247,
+    "extracted_file": "src\\代码清单17-5_ get_sample 工具全函数（详情+委托单面）.py",
+    "source": "code/mcp-book/lab/ch17/tools_sample_query.py"
+  },
+  {
+    "title": "代码清单18-1: 冻结仓检测记录登记方法（事务形态观察点：add、commit、refresh 单提交）",
+    "lang": "python",
+    "chapter_file": "chapter-018.md",
+    "line": 31,
+    "extracted_file": "src\\代码清单18-1_ 冻结仓检测记录登记方法（事务形态观察点：add、commit、refresh 单提交）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/impl/test_records_impl.py"
+  },
+  {
+    "title": "代码清单18-2: 工具层骨架：import 链、会话三件套与 server 构造（节选，文件头设计注记略）",
+    "lang": "python",
+    "chapter_file": "chapter-018.md",
+    "line": 87,
+    "extracted_file": "src\\代码清单18-2_ 工具层骨架：import 链、会话三件套与 server 构造（节选，文件头设计注记略）.py",
+    "source": "code/mcp-book/lab/ch18/tools_sample_write.py"
+  },
+  {
+    "title": "代码清单18-3: 错误负载构造与统一拒绝出口（助手函数全段）",
+    "lang": "python",
+    "chapter_file": "chapter-018.md",
+    "line": 148,
+    "extracted_file": "src\\代码清单18-3_ 错误负载构造与统一拒绝出口（助手函数全段）.py",
+    "source": "code/mcp-book/lab/ch18/tools_sample_write.py"
+  },
+  {
+    "title": "代码清单18-4: register_test_record 登记工具（事务内路径 + 工具函数全段；两段之间省略 _verdict_in_tx，见清单 18-5）",
+    "lang": "python",
+    "chapter_file": "chapter-018.md",
+    "line": 197,
+    "extracted_file": "src\\代码清单18-4_ register_test_record 登记工具（事务内路径 + 工具函数全段；两段之间省略 _verdict_in_tx，见清单 18-5）.py",
+    "source": "code/mcp-book/lab/ch18/tools_sample_write.py"
+  },
+  {
+    "title": "代码清单18-5: set_record_verdict 判定流转工具（事务内路径 + 工具函数全段；文件末尾 __main__ 入口块略，stdio 运行入口与第 6 章同款）",
+    "lang": "python",
+    "chapter_file": "chapter-018.md",
+    "line": 336,
+    "extracted_file": "src\\代码清单18-5_ set_record_verdict 判定流转工具（事务内路径 + 工具函数全段；文件末尾 __main__ 入口块略，stdio 运行入口与第 6 章同款）.py",
+    "source": "code/mcp-book/lab/ch18/tools_sample_write.py"
+  },
+  {
+    "title": "代码清单19-1: 冻结仓统计口径实码摘录（聚合查询、六键渲染、关键词首命中与半上舍入；_mqr 与两端点方法未录）",
+    "lang": "python",
+    "chapter_file": "chapter-019.md",
+    "line": 37,
+    "extracted_file": "src\\代码清单19-1_ 冻结仓统计口径实码摘录（聚合查询、六键渲染、关键词首命中与半上舍入；_mqr 与两端点方法未录）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/impl/summary_impl.py"
+  },
+  {
+    "title": "代码清单19-2: 资源层骨架与三件资源注册面（import 链与镜像常量段略）",
+    "lang": "python",
+    "chapter_file": "chapter-019.md",
+    "line": 121,
+    "extracted_file": "src\\代码清单19-2_ 资源层骨架与三件资源注册面（import 链与镜像常量段略）.py",
+    "source": "code/mcp-book/lab/ch19/resources_stats.py"
+  },
+  {
+    "title": "代码清单19-3: 口径镜像函数四件全段（与清单 19-1 逐函数对位；键面 snake_case）",
+    "lang": "python",
+    "chapter_file": "chapter-019.md",
+    "line": 182,
+    "extracted_file": "src\\代码清单19-3_ 口径镜像函数四件全段（与清单 19-1 逐函数对位；键面 snake_case）.py",
+    "source": "code/mcp-book/lab/ch19/resources_stats.py"
+  },
+  {
+    "title": "代码清单19-4: 统计聚合主体节选（读取时现查落点、分桶与双钟今日窗、漏斗六段；码表预载与材料分桶循环段中略）",
+    "lang": "python",
+    "chapter_file": "chapter-019.md",
+    "line": 247,
+    "extracted_file": "src\\代码清单19-4_ 统计聚合主体节选（读取时现查落点、分桶与双钟今日窗、漏斗六段；码表预载与材料分桶循环段中略）.py",
+    "source": "code/mcp-book/lab/ch19/resources_stats.py"
+  },
+  {
+    "title": "代码清单20-1: 错误码单一定义面（状态位、码表与防漂移入口）",
+    "lang": "python",
+    "chapter_file": "chapter-020.md",
+    "line": 30,
+    "extracted_file": "src\\代码清单20-1_ 错误码单一定义面（状态位、码表与防漂移入口）.py",
+    "source": "code/mcp-book/lab/ch20/error_codes.py"
+  },
+  {
+    "title": "代码清单20-2: 日志格式申报与双 handler 配置（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-020.md",
+    "line": 112,
+    "extracted_file": "src\\代码清单20-2_ 日志格式申报与双 handler 配置（节选）.py",
+    "source": "code/mcp-book/lab/ch20/logging_setup.py"
+  },
+  {
+    "title": "代码清单20-3: 接线件的环境关口、脱敏与错误出口（节选）",
+    "lang": "python",
+    "chapter_file": "chapter-020.md",
+    "line": 187,
+    "extracted_file": "src\\代码清单20-3_ 接线件的环境关口、脱敏与错误出口（节选）.py",
+    "source": "code/mcp-book/lab/ch20/tools_sample_query_log.py"
+  },
+  {
+    "title": "代码清单20-4: 存量系统 HTTP 面错误契约（impl/errors.py 节选；非 MCP 工具层错误码档）",
+    "lang": "python",
+    "chapter_file": "chapter-020.md",
+    "line": 260,
+    "extracted_file": "src\\代码清单20-4_ 存量系统 HTTP 面错误契约（impl_errors.py 节选；非 MCP 工具层错误码档）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/impl/errors.py（冻结 tag v0.1.6-20261210）"
+  },
+  {
+    "title": "代码清单21-1: 案例仓测试范式摘录：scratch 构库 fixture（冻结 tag v0.1.6-20261210）",
+    "lang": "python",
+    "chapter_file": "chapter-021.md",
+    "line": 24,
+    "extracted_file": "src\\代码清单21-1_ 案例仓测试范式摘录：scratch 构库 fixture（冻结 tag v0.1.6-20261210）.py",
+    "source": "code/lab-management-system-fastapi/tests/conftest.py"
+  },
+  {
+    "title": "代码清单21-2: 本章测试装配与隔离段（conftest.py 节选；种子函数中略）",
+    "lang": "python",
+    "chapter_file": "chapter-021.md",
+    "line": 71,
+    "extracted_file": "src\\代码清单21-2_ 本章测试装配与隔离段（conftest.py 节选；种子函数中略）.py",
+    "source": "code/mcp-book/lab/ch21/conftest.py"
+  },
+  {
+    "title": "代码清单21-3: 查询面测试节选：测试标记、call_tool 封装与错误三态断言（其余正例与参数非法用例中略）",
+    "lang": "python",
+    "chapter_file": "chapter-021.md",
+    "line": 157,
+    "extracted_file": "src\\代码清单21-3_ 查询面测试节选：测试标记、call_tool 封装与错误三态断言（其余正例与参数非法用例中略）.py",
+    "source": "code/mcp-book/lab/ch21/test_tools_query.py"
+  },
+  {
+    "title": "代码清单21-4: 写入面测试节选：行数助手、登记重放、故意失败回滚与判定冲突（其余用例中略）",
+    "lang": "python",
+    "chapter_file": "chapter-021.md",
+    "line": 208,
+    "extracted_file": "src\\代码清单21-4_ 写入面测试节选：行数助手、登记重放、故意失败回滚与判定冲突（其余用例中略）.py",
+    "source": "code/mcp-book/lab/ch21/test_tools_write.py"
+  },
+  {
+    "title": "代码清单22-1: 冻结仓检测记录域业务语境摘录（模块 docstring 域语义段、applyUpdate 六字段段与 set_verdict 段节选；import 链、DTO 组装与 list/create/get/update/delete 端点方法体未录）",
+    "lang": "python",
+    "chapter_file": "chapter-022.md",
+    "line": 35,
+    "extracted_file": "src\\代码清单22-1_ 冻结仓检测记录域业务语境摘录（模块 docstring 域语义段、applyUpdate 六字段段与 set_verdict 段节选；import 链、DTO 组装与 list_create_get_update_delete 端点方法体未录）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/impl/test_records_impl.py"
+  },
+  {
+    "title": "代码清单22-2: 检测场景提示模板集注册面（镜像字段元组与口径注解、三模板全段与补全处理器；文件头 docstring、import 行、演示数据字典与编排实验段未录）",
+    "lang": "python",
+    "chapter_file": "chapter-022.md",
+    "line": 92,
+    "extracted_file": "src\\代码清单22-2_ 检测场景提示模板集注册面（镜像字段元组与口径注解、三模板全段与补全处理器；文件头 docstring、import 行、演示数据字典与编排实验段未录）.py",
+    "source": "code/mcp-book/lab/ch22/prompts_templates.py"
+  },
+  {
+    "title": "代码清单22-3: 编排展开调用段节选（messages 全文打印与三模板 get_prompt 调用、域词面断言；import 行、STAGE-1/3/4/5 与启动、受控退出段未录）",
+    "lang": "python",
+    "chapter_file": "chapter-022.md",
+    "line": 214,
+    "extracted_file": "src\\代码清单22-3_ 编排展开调用段节选（messages 全文打印与三模板 get_prompt 调用、域词面断言；import 行、STAGE-1_3_4_5 与启动、受控退出段未录）.py",
+    "source": "code/mcp-book/lab/ch22/prompts_templates.py"
+  },
+  {
+    "title": "代码清单24-1: Tenant 实体定义（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-024.md",
+    "line": 36,
+    "extracted_file": "src\\代码清单24-1_ Tenant 实体定义（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/entities.py"
+  },
+  {
+    "title": "代码清单24-2: TenantMember 实体定义（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-024.md",
+    "line": 61,
+    "extracted_file": "src\\代码清单24-2_ TenantMember 实体定义（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/entities.py"
+  },
+  {
+    "title": "代码清单24-3: TenantApplication 实体定义（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-024.md",
+    "line": 89,
+    "extracted_file": "src\\代码清单24-3_ TenantApplication 实体定义（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/entities.py"
+  },
+  {
+    "title": "代码清单24-4: 组合根与健康端点摘录（_ROUTERS 路由注册表、/health 健康探针、根路径重定向与 PEP 562 惰性构建四段行段，段间以省略注释行衔接）",
+    "lang": "python",
+    "chapter_file": "chapter-024.md",
+    "line": 182,
+    "extracted_file": "src\\代码清单24-4_ 组合根与健康端点摘录（_ROUTERS 路由注册表、_health 健康探针、根路径重定向与 PEP 562 惰性构建四段行段，段间以省略注释行衔接）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/app.py"
+  },
+  {
+    "title": "代码清单25-2: RequestContext 与 contextvar 注入缝（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-025.md",
+    "line": 61,
+    "extracted_file": "src\\代码清单25-2_ RequestContext 与 contextvar 注入缝（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，整段逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/impl/context.py"
+  },
+  {
+    "title": "代码清单25-3: 组合根请求上下文中间件段（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，片段逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-025.md",
+    "line": 132,
+    "extracted_file": "src\\代码清单25-3_ 组合根请求上下文中间件段（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，片段逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/app.py"
+  },
+  {
+    "title": "代码清单25-4: 租户上下文注入域件——RequestContext 与五缝（随书仓实码片段，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-025.md",
+    "line": 166,
+    "extracted_file": "src\\代码清单25-4_ 租户上下文注入域件——RequestContext 与五缝（随书仓实码片段，逐字）.py",
+    "source": "lab/ch25/tenant_context_server.py"
+  },
+  {
+    "title": "代码清单25-5: 组合根注入层 TenantInjectionMiddleware——验令牌、401 拒绝、压栈与 finally 复位（随书仓实码片段，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-025.md",
+    "line": 203,
+    "extracted_file": "src\\代码清单25-5_ 组合根注入层 TenantInjectionMiddleware——验令牌、401 拒绝、压栈与 finally 复位（随书仓实码片段，逐字）.py",
+    "source": "lab/ch25/tenant_context_server.py"
+  },
+  {
+    "title": "代码清单25-6: 工具层对照——改造前 naive_list_records 与堵漏面 list_records/whoami（随书仓实码片段，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-025.md",
+    "line": 244,
+    "extracted_file": "src\\代码清单25-6_ 工具层对照——改造前 naive_list_records 与堵漏面 list_records_whoami（随书仓实码片段，逐字）.py",
+    "source": "lab/ch25/tenant_context_server.py"
+  },
+  {
+    "title": "代码清单26-2: 身份域实体模型——SysUser 与 TenantApplication（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，片段逐字，中略为编排示意）",
+    "lang": "python",
+    "chapter_file": "chapter-026.md",
+    "line": 65,
+    "extracted_file": "src\\代码清单26-2_ 身份域实体模型——SysUser 与 TenantApplication（摘自 saas-identity-platform-fastapi 冻结 tag v0.1.9-20261102，片段逐字，中略为编排示意）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/entities.py"
+  },
+  {
+    "title": "代码清单26-3: 查询工具层——build_server 装配与用户/应用/令牌三类查询工具（随书仓实码片段，逐字，中略为编排示意）",
+    "lang": "python",
+    "chapter_file": "chapter-026.md",
+    "line": 122,
+    "extracted_file": "src\\代码清单26-3_ 查询工具层——build_server 装配与用户_应用_令牌三类查询工具（随书仓实码片段，逐字，中略为编排示意）.py",
+    "source": "lab/ch26/identity_query_server.py"
+  },
+  {
+    "title": "代码清单26-4: 安全投影白名单与敏感字段域件——三类 SAFE_FIELDS、SENSITIVE_FIELDS 与 project()（随书仓实码片段，逐字，中略为编排示意）",
+    "lang": "python",
+    "chapter_file": "chapter-026.md",
+    "line": 161,
+    "extracted_file": "src\\代码清单26-4_ 安全投影白名单与敏感字段域件——三类 SAFE_FIELDS、SENSITIVE_FIELDS 与 project()（随书仓实码片段，逐字，中略为编排示意）.py",
+    "source": "lab/ch26/identity_query_server.py"
+  },
+  {
+    "title": "代码清单26-5: 注入中间件 TenantInjectionMiddleware——验令牌、401 拒绝、压栈与 finally 复位（随书仓实码片段，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-026.md",
+    "line": 182,
+    "extracted_file": "src\\代码清单26-5_ 注入中间件 TenantInjectionMiddleware——验令牌、401 拒绝、压栈与 finally 复位（随书仓实码片段，逐字）.py",
+    "source": "lab/ch26/identity_query_server.py"
+  },
+  {
+    "title": "代码清单27-2: 两种运行形态的入口分派——--serve 服务形态与无参编排形态（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 46,
+    "extracted_file": "src\\代码清单27-2_ 两种运行形态的入口分派——--serve 服务形态与无参编排形态（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-4: 冻结仓租户面唯一闸 verify_path_tenant——路径租户与令牌租户比对，不等即 403（域实码摘录，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 81,
+    "extracted_file": "src\\代码清单27-4_ 冻结仓租户面唯一闸 verify_path_tenant——路径租户与令牌租户比对，不等即 403（域实码摘录，逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/impl/security.py"
+  },
+  {
+    "title": "代码清单27-5: RequestContext 与上下文三元组——沿第 25/26 章骨架复用（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 113,
+    "extracted_file": "src\\代码清单27-5_ RequestContext 与上下文三元组——沿第 25_26 章骨架复用（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-6: 注入中间件 TenantInjectionMiddleware——验令牌、401 拒绝、压栈与 finally 复位（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 148,
+    "extracted_file": "src\\代码清单27-6_ 注入中间件 TenantInjectionMiddleware——验令牌、401 拒绝、压栈与 finally 复位（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-7: vuln 面工具——change_user_status_naive 改造前教学面与 query_audit（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 191,
+    "extracted_file": "src\\代码清单27-7_ vuln 面工具——change_user_status_naive 改造前教学面与 query_audit（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-8: 内存审计台账与 audit_entry——一条条目落十字段（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 243,
+    "extracted_file": "src\\代码清单27-8_ 内存审计台账与 audit_entry——一条条目落十字段（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-9: fixed 面写工具 change_user_status——授权断言、三分支拒绝留痕、放行对照入账（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 269,
+    "extracted_file": "src\\代码清单27-9_ fixed 面写工具 change_user_status——授权断言、三分支拒绝留痕、放行对照入账（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-10: fixed 面 query_audit 与 query_users——按租户过滤与投影白名单（随书仓实码，逐字，中略为编排示意）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 304,
+    "extracted_file": "src\\代码清单27-10_ fixed 面 query_audit 与 query_users——按租户过滤与投影白名单（随书仓实码，逐字，中略为编排示意）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-12: expect_denied 拒绝读数统一断言口（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 370,
+    "extracted_file": "src\\代码清单27-12_ expect_denied 拒绝读数统一断言口（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-13: stage1_breach 立危段主体——写操作落地断言与台账空清单断言（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 381,
+    "extracted_file": "src\\代码清单27-13_ stage1_breach 立危段主体——写操作落地断言与台账空清单断言（随书仓实码，逐字）.py",
+    "source": "lab/ch27/tools_write.py"
+  },
+  {
+    "title": "代码清单27-15: 审计对账独立验证件 verify_audit.py 全文（随书仓实码，逐字，中略为编排示意）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 420,
+    "extracted_file": "src\\代码清单27-15_ 审计对账独立验证件 verify_audit.py 全文（随书仓实码，逐字，中略为编排示意）.py",
+    "source": "lab/ch27/audit_verify/verify_audit.py"
+  },
+  {
+    "title": "代码清单27-16: 冻结仓角色菜单实现的按标识查角色——纯 findById 不校验租户归属（域实码摘录，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-027.md",
+    "line": 485,
+    "extracted_file": "src\\代码清单27-16_ 冻结仓角色菜单实现的按标识查角色——纯 findById 不校验租户归属（域实码摘录，逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/impl/role_menus_impl.py"
+  },
+  {
+    "title": "代码清单28-1: 冻结仓家族健康探针——匿名 200 纯探针、无 body（域实码摘录，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 59,
+    "extracted_file": "src\\代码清单28-1_ 冻结仓家族健康探针——匿名 200 纯探针、无 body（域实码摘录，逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/app.py"
+  },
+  {
+    "title": "代码清单28-3: run_health_check 的角色门与结构化拒绝——上半段（随书仓实码，逐字，聚合段见清单 28-7）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 80,
+    "extracted_file": "src\\代码清单28-3_ run_health_check 的角色门与结构化拒绝——上半段（随书仓实码，逐字，聚合段见清单 28-7）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-4: get_check_catalog 自检项清单与分级口径申报——清单与实码同源（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 101,
+    "extracted_file": "src\\代码清单28-4_ get_check_catalog 自检项清单与分级口径申报——清单与实码同源（随书仓实码，逐字）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-5: inject_fault 受控故障注入——两型故障与复原三分支（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 121,
+    "extracted_file": "src\\代码清单28-5_ inject_fault 受控故障注入——两型故障与复原三分支（随书仓实码，逐字）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-6: 五项工具面自检项函数——同一形态读数、逐项申报冻结锚（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 145,
+    "extracted_file": "src\\代码清单28-6_ 五项工具面自检项函数——同一形态读数、逐项申报冻结锚（随书仓实码，逐字）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-7: 分级聚合四行——ok/warn/fail 三档计数与就低不就高（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 209,
+    "extracted_file": "src\\代码清单28-7_ 分级聚合四行——ok_warn_fail 三档计数与就低不就高（随书仓实码，逐字）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-8: stage2_faults 故障态对照——两型注入与预期档位断言（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 226,
+    "extracted_file": "src\\代码清单28-8_ stage2_faults 故障态对照——两型注入与预期档位断言（随书仓实码，逐字）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-9: TenantInjectionMiddleware 的 /health 放行分支——匿名探针不过注入层（随书仓实码，逐字，后段省略）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 253,
+    "extracted_file": "src\\代码清单28-9_ TenantInjectionMiddleware 的 _health 放行分支——匿名探针不过注入层（随书仓实码，逐字，后段省略）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-10: run_serve 装配位——/health 路由与注入层中间件（随书仓实码，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 268,
+    "extracted_file": "src\\代码清单28-10_ run_serve 装配位——_health 路由与注入层中间件（随书仓实码，逐字）.py",
+    "source": "lab/ch28/tools_ops_health.py"
+  },
+  {
+    "title": "代码清单28-11: 对账件 verify_ops_health.py 全文——18 项 REQUIRED 与 5 项 FORBIDDEN 词面机检（随书仓实码，逐字，文件头 docstring 以中略代）",
+    "lang": "python",
+    "chapter_file": "chapter-028.md",
+    "line": 287,
+    "extracted_file": "src\\代码清单28-11_ 对账件 verify_ops_health.py 全文——18 项 REQUIRED 与 5 项 FORBIDDEN 词面机检（随书仓实码，逐字，文件头 docstring 以中略代）.py",
+    "source": "lab/ch28/audit_verify/verify_ops_health.py"
+  },
+  {
+    "title": "代码清单29-5: 容器形态 server 的配置读取面与启动调用（实装件节选，逐字，段间省略）",
+    "lang": "python",
+    "chapter_file": "chapter-029.md",
+    "line": 152,
+    "extracted_file": "src\\代码清单29-5_ 容器形态 server 的配置读取面与启动调用（实装件节选，逐字，段间省略）.py",
+    "source": "lab/ch29/server_container.py"
+  },
+  {
+    "title": "代码清单29-7: 部署编排验证五段骨架——STAGE-0 至 STAGE-4 调用行与代表性断言（实装件节选，逐字，段间省略）",
+    "lang": "python",
+    "chapter_file": "chapter-029.md",
+    "line": 226,
+    "extracted_file": "src\\代码清单29-7_ 部署编排验证五段骨架——STAGE-0 至 STAGE-4 调用行与代表性断言（实装件节选，逐字，段间省略）.py",
+    "source": "lab/ch29/deploy_check.py"
+  },
+  {
+    "title": "代码清单31-1: 压测目标启动器——import 原样装配 ch28 工具层（实装件全文，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-031.md",
+    "line": 27,
+    "extracted_file": "src\\代码清单31-1_ 压测目标启动器——import 原样装配 ch28 工具层（实装件全文，逐字）.py",
+    "source": "lab/ch31/bench/bench_target.py"
+  },
+  {
+    "title": "代码清单31-2: 压测编排件的路径常量与请求构造段（实装件节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-031.md",
+    "line": 81,
+    "extracted_file": "src\\代码清单31-2_ 压测编排件的路径常量与请求构造段（实装件节选，逐字）.py",
+    "source": "lab/ch31/bench/bench_run.py"
+  },
+  {
+    "title": "代码清单31-3: 异步压测核心——逐 worker 顺序发与逐发计时（实装件节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-031.md",
+    "line": 136,
+    "extracted_file": "src\\代码清单31-3_ 异步压测核心——逐 worker 顺序发与逐发计时（实装件节选，逐字）.py",
+    "source": "lab/ch31/bench/bench_run.py"
+  },
+  {
+    "title": "代码清单31-4: 瓶颈初判生成段——逐层差值比较与三向判定（实装件节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-031.md",
+    "line": 180,
+    "extracted_file": "src\\代码清单31-4_ 瓶颈初判生成段——逐层差值比较与三向判定（实装件节选，逐字）.py",
+    "source": "lab/ch31/bench/bench_run.py"
+  },
+  {
+    "title": "代码清单32-1: 组合客户端文件头——单进程双连接的口径申报（实装件文件头节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-032.md",
+    "line": 27,
+    "extracted_file": "src\\代码清单32-1_ 组合客户端文件头——单进程双连接的口径申报（实装件文件头节选，逐字）.py",
+    "source": "lab/ch32/combo_client.py"
+  },
+  {
+    "title": "代码清单32-2: 组合常量段——双 server 路径、双端口主备与协议常量复用（实装件节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-032.md",
+    "line": 68,
+    "extracted_file": "src\\代码清单32-2_ 组合常量段——双 server 路径、双端口主备与协议常量复用（实装件节选，逐字）.py",
+    "source": "lab/ch32/combo_client.py"
+  },
+  {
+    "title": "代码清单32-3: 请求构式段——_meta 信封、端口轮询与单发计时（实装件节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-032.md",
+    "line": 104,
+    "extracted_file": "src\\代码清单32-3_ 请求构式段——_meta 信封、端口轮询与单发计时（实装件节选，逐字）.py",
+    "source": "lab/ch32/combo_client.py"
+  },
+  {
+    "title": "代码清单32-4: 双 server 拉起段——子进程原样装配与就绪轮询（实装件节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-032.md",
+    "line": 148,
+    "extracted_file": "src\\代码清单32-4_ 双 server 拉起段——子进程原样装配与就绪轮询（实装件节选，逐字）.py",
+    "source": "lab/ch32/combo_client.py"
+  },
+  {
+    "title": "代码清单33-1: ci.yml 文件头注释——门禁语义、范围声明与钉版口径（交付件节选，逐字）",
+    "lang": "yaml",
+    "chapter_file": "chapter-033.md",
+    "line": 31,
+    "extracted_file": "src\\代码清单33-1_ ci.yml 文件头注释——门禁语义、范围声明与钉版口径（交付件节选，逐字）.yml",
+    "source": "code/mcp-book/.github/workflows/ci.yml"
+  },
+  {
+    "title": "代码清单33-2: 触发声明与前置三步——checkout、钉版 Python 与钉版工具链安装（交付件节选，逐字）",
+    "lang": "yaml",
+    "chapter_file": "chapter-033.md",
+    "line": 65,
+    "extracted_file": "src\\代码清单33-2_ 触发声明与前置三步——checkout、钉版 Python 与钉版工具链安装（交付件节选，逐字）.yml",
+    "source": "code/mcp-book/.github/workflows/ci.yml"
+  },
+  {
+    "title": "代码清单33-3: 阻塞级三道门——ruff、mypy 与 pytest（交付件节选，逐字）",
+    "lang": "yaml",
+    "chapter_file": "chapter-033.md",
+    "line": 100,
+    "extracted_file": "src\\代码清单33-3_ 阻塞级三道门——ruff、mypy 与 pytest（交付件节选，逐字）.yml",
+    "source": "code/mcp-book/.github/workflows/ci.yml"
+  },
+  {
+    "title": "代码清单34-1: receipts_api.py act 流转端点族，approve 全形与 archived 同构印证（冻结 tag 节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-034.md",
+    "line": 49,
+    "extracted_file": "src\\代码清单34-1_ receipts_api.py act 流转端点族，approve 全形与 archived 同构印证（冻结 tag 节选，逐字）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/receipts_api.py"
+  },
+  {
+    "title": "代码清单34-2: frontend_bind_meta_api.py 唯一端点，路由在而实现缺（冻结 tag 节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-034.md",
+    "line": 90,
+    "extracted_file": "src\\代码清单34-2_ frontend_bind_meta_api.py 唯一端点，路由在而实现缺（冻结 tag 节选，逐字）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/frontend_bind_meta_api.py"
+  },
+  {
+    "title": "代码清单34-3: auth_api.py 无鉴权两端点，login 与 refresh（冻结 tag 节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-034.md",
+    "line": 111,
+    "extracted_file": "src\\代码清单34-3_ auth_api.py 无鉴权两端点，login 与 refresh（冻结 tag 节选，逐字）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/auth_api.py"
+  },
+  {
+    "title": "代码清单34-4: admin_tenants_api.py 建租户与删租户，仓 B 首盘面（冻结 tag 节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-034.md",
+    "line": 152,
+    "extracted_file": "src\\代码清单34-4_ admin_tenants_api.py 建租户与删租户，仓 B 首盘面（冻结 tag 节选，逐字）.py",
+    "source": "code/saas-identity-platform-fastapi/src/saas_identity_platform_fastapi/apis/admin_tenants_api.py"
+  },
+  {
+    "title": "代码清单34-5: receipts_api.py 流转历史查询与任务指派，同族两端点的快速判定（冻结 tag 节选，逐字）",
+    "lang": "python",
+    "chapter_file": "chapter-034.md",
+    "line": 201,
+    "extracted_file": "src\\代码清单34-5_ receipts_api.py 流转历史查询与任务指派，同族两端点的快速判定（冻结 tag 节选，逐字）.py",
+    "source": "code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/receipts_api.py"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "lab-query": {
+      "type": "stdio",
+      "command": ".venv/Scripts/python.exe",
+      "args": [
+        "lab/ch04/server.py"
+      ],
+      "env": {}
+    }
+  }
+}

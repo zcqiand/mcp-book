@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "lab-query": {
+      "command": "C:\\path\\to\\mcp-book\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\path\\to\\mcp-book\\lab\\ch04\\server.py"
+      ]
+    }
+  }
+}

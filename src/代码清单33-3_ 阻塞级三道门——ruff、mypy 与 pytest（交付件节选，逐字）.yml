@@ -1,0 +1,11 @@
+      # Step 4: lint 门（阻塞级）——范围 lab/ch33
+      - name: ruff check (blocking)
+        run: ruff check lab/ch33
+
+      # Step 5: type 门（阻塞级）——范围 lab/ch33
+      - name: mypy (blocking)
+        run: mypy lab/ch33
+
+      # Step 6: behavior 门（阻塞级）——范围 lab/ch33/tests（零依赖最小测试面）
+      - name: pytest (blocking)
+        run: python -X utf8 -m pytest lab/ch33/tests -v
