@@ -1,0 +1,67 @@
+# mcp-book 随书仓 CI（第 33 章 lab 交付件）
+#
+# 门禁语义（三道全为阻塞级，任一非零退出码即 fail 整个 job）：
+#   Step 4  ruff check  —— 静态风格/未用导入等（lint 门）
+#   Step 5  mypy        —— 类型契约（type 门）
+#   Step 6  pytest      —— 行为回归（behavior 门）
+# 顺序刻意先 lint 后 type 后 behavior：最快反馈在前（ruff 秒级），
+# 贵的检查在后；前者红了后者不必跑，省 CI 时间。
+#
+# 门禁范围声明（如实口径，2026-12-21 全仓基线实测）：
+#   三道门只守 lab/ch33（本章交付面）。全仓 sweep 首轮实测：
+#   ruff=167 错（E402 126 处为各章 lab「sys.path 注入」单文件交付模式的
+#   系统性产物）；mypy=exit 2（ch03/ch06 同名 smoke_test.py 模块名冲突，
+#   布局性）；pytest=collect exit 2（ch21 测试面依赖本机 embedded-postgres
+#   54321 与冻结 tag src 绝对路径，不具备 CI 可移植性）。
+#   全仓门禁化是后续工程（需 per-file-ignores + mypy package 布局 +
+#   测试面去本机化），不在本章范围——禁止把本 yml 误读为全仓绿。
+#
+# 版本钉版口径 [RUFF-PIN]：ruff==0.15.21 / mypy==1.20.2。
+# 禁装遮蔽版：PyPI 上装不到钉版时必须让 job 显式失败并改卡，
+# 禁止静默换成「能装到的最新版」——门禁读数必须可跨时间对账。
+# pytest 钉 9.2.0（2026-12-21 宿主侧两套环境实测一致版本；
+# ch21 conftest 的 pytest==9.1.1 冻结口径属 ch21 本地 venv 事务，不约束 CI）。
+#
+# 本机无 Docker/容器（宿主验物在案），本 yml 无法本地以 act 演跑；
+# 宿主侧同步骤等效运行的完整回执见
+# output/xr-know-027/_work/receipts/ch33-ci-receipt.txt。
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      # Step 1: checkout（非阻塞级前置，标准动作）
+      - uses: actions/checkout@v4
+
+      # Step 2: setup-python 钉版 3.10.11（书稿口径：Python 3.10.11）
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10.11"
+
+      # Step 3: pip 安装钉版工具链（[RUFF-PIN] 三件全钉，装不到即失败）
+      - name: install pinned toolchain
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir \
+            ruff==0.15.21 \
+            mypy==1.20.2 \
+            pytest==9.2.0
+          pip show ruff mypy pytest | grep -E '^(Name|Version)'
+
+      # Step 4: lint 门（阻塞级）——范围 lab/ch33
+      - name: ruff check (blocking)
+        run: ruff check lab/ch33
+
+      # Step 5: type 门（阻塞级）——范围 lab/ch33
+      - name: mypy (blocking)
+        run: mypy lab/ch33
+
+      # Step 6: behavior 门（阻塞级）——范围 lab/ch33/tests（零依赖最小测试面）
+      - name: pytest (blocking)
+        run: python -X utf8 -m pytest lab/ch33/tests -v

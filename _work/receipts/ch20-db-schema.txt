@@ -1,0 +1,11 @@
+===== ch020 章级验证库 schema 收口 =====
+date: 2026-12-17
+database: lab_ch20_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+schema source: 冻结 tag v0.1.6-20261210 entities.py Base.metadata.create_all（ch15/19 同款配方）
+seed design: 演练判读力种子（合同1+委托单2+样品2；keyword=钢筋/混凝土 各命中1行）
+  contracts: 1 rows
+  inspection_report_names: 1 rows
+  inspection_specialties: 1 rows
+  sample_receipts: 2 rows
+  samples: 2 rows
+row total (non-empty tables listed): 7

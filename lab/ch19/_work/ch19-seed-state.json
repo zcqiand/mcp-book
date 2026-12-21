@@ -1,0 +1,57 @@
+{
+  "seed_date_utc": "2026-12-17",
+  "seed_date_local": "2026-12-17",
+  "expected_dashboard": {
+    "contract_count": 3,
+    "sample_count": 8,
+    "receipt_count": 8,
+    "report_count_by_status": {
+      "draft": 4,
+      "reviewing": 2,
+      "issued": 2
+    },
+    "pending_task_count": 4,
+    "today_test_count": 2,
+    "qualified_rate_by_material": {
+      "concrete": {
+        "total": 3,
+        "pass": 1,
+        "rate": 0.333
+      },
+      "rebar": {
+        "total": 3,
+        "pass": 2,
+        "rate": 0.667
+      },
+      "sand": {
+        "total": 1,
+        "pass": 1,
+        "rate": 1.0
+      }
+    },
+    "report_output_by_status": {
+      "generated": 3,
+      "pending": 2,
+      "issued": 2
+    },
+    "funnel_by_stage": {
+      "pending_collect": 1,
+      "received": 1,
+      "testing": 1,
+      "reporting": 1,
+      "reviewing": 2,
+      "issued": 2
+    }
+  },
+  "expected_summary_rn01_order": [
+    "WT-2026-0207",
+    "WT-2026-0202",
+    "WT-2026-0201"
+  ],
+  "expected_categories": [
+    "RN-01",
+    "RN-02",
+    "RN-03",
+    "RN-04"
+  ]
+}

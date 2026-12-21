@@ -1,0 +1,5 @@
+# 运行产物与过程件不入库（lab 约定；红灯→绿灯实测过程件在 _work/）
+_work/
+__pycache__/
+.pytest_cache/
+.mypy_cache/

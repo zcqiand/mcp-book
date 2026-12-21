@@ -1,0 +1,255 @@
+== ch016 工具边界设计表机械底表（selection-notes）==
+生成: chapters/_work/scripts/ch16_classify.py（确定性脚本，同输入同输出）
+盘点底料: _work/receipts/ch15-api-inventory.txt（克隆态 v0.1.6-20261210，120 端点）
+克隆态: chapters/_work/verify-ch015/lab-tag/（只读，禁贴 master 现态 DEV-001）
+摘录来源声明: 段B 三文件端点面=逐行实读 samples_api.py / test_records_api.py / summary_api.py 转写；
+  source 前缀口径=code/lab-management-system-fastapi/src/lab_management_system_fastapi/apis/<文件>
+分类规则声明（机械面，按 HTTP 方法+域归属，优先级自上而下，三类互斥）:
+  报表 = summary 域全部 + report-names 域全部（域级整体划入，含其 POST/PUT/DELETE）
+  读   = 其余端点中 GET
+  写   = 其余端点中 POST/PUT/DELETE/PATCH
+  注: 每个端点恰入一类；读+写+报表=120 为脚本断言项。本段只做机械分组，不做「值不值得工具化」判断。
+
+-- 段B 三文件端点面逐行（chapter-016.exec.json 摘录源三文件）--
+samples_api.py（6 端点）:
+  GET    /api/samples                           参数: page,pageSize,receiptId,keyword(Query,均可选)     响应: SamplesListSamples200Response          功能: 分页列表；docstring 自认仅回显不切片
+  POST   /api/samples                           参数: CreateSampleRequest(Body)                      响应: Sample                                 功能: 创建样品
+  GET    /api/samples/{id}                      参数: id(Path)                                       响应: Sample                                 功能: 样品详情
+  PUT    /api/samples/{id}                      参数: id(Path), UpdateSampleRequest(Body)            响应: Sample                                 功能: 更新样品
+  DELETE /api/samples/{id}                      参数: id(Path)                                       响应: 204 无响应体                               功能: 删除样品
+  PUT    /api/samples/{id}/ext                  参数: id(Path), UpdateSampleExtRequest(Body)         响应: Sample                                 功能: 更新样品扩展字段
+
+test_records_api.py（6 端点）:
+  GET    /api/test-records                      参数: page,pageSize,sampleId,parameterCode(Query,均可选) 响应: TestRecordsListTestRecords200Response  功能: 分页列表；docstring 自认仅回显不切片
+  POST   /api/test-records                      参数: CreateTestRecordRequest(Body)                  响应: TestRecord                             功能: 创建检测记录
+  GET    /api/test-records/{id}                 参数: id(Path)                                       响应: TestRecord                             功能: 检测记录详情
+  PUT    /api/test-records/{id}                 参数: id(Path), UpdateTestRecordRequest(Body)        响应: TestRecord                             功能: 更新检测记录
+  DELETE /api/test-records/{id}                 参数: id(Path)                                       响应: 204 无响应体                               功能: 删除检测记录
+  PATCH  /api/test-records/{id}/verdict         参数: id(Path), TestRecordsSetVerdictRequest(Body)   响应: TestRecord                             功能: 判定流转：设置检测结论
+
+summary_api.py（2 端点）:
+  GET    /api/summary                           参数: categoryCode,dateFrom,dateTo(Query,均可选)        响应: SummaryData                            功能: 报表汇总数据（按类别/日期区间）
+  GET    /api/summary/stats                     参数: 无参数                                            响应: DashboardStats                         功能: 看板统计数
+
+三文件端点数校验: samples=6 + test_records=6 + summary=2 = 14（与回执对应行小计一致）
+
+-- 段C 机械三分类（读/写/报表）--
+总读数: 读=33 写=71 报表=16 合计=120
+
+各域交叉小计（域 | 读 | 写 | 报表 | 合计）:
+  /api/auth                       4   6   0   10
+  /api/calculation-methods        2   3   0    5
+  /api/contracts                  2   3   0    5
+  /api/_frontend-bind             1   0   0    1
+  /api/catalog                    4  12   0   16
+  /api/inspection                 8  20   0   28
+  /api/param-interfaces           3   5   0    8
+  /api/receipts                   3  11   0   14
+  /api/report-names               0   0  14   14
+  /api/samples                    2   4   0    6
+  /api/summary                    0   0   2    2
+  /api/technical-requirements     2   3   0    5
+  /api/test-records               2   4   0    6
+  合计                            33  71  16  120
+
+分组明细:
+  [读 33 个]
+    E003 | GET    | /api/auth/me | auth_api.py | auth_get_current_user()
+    E004 | GET    | /api/auth/menus | auth_api.py | auth_get_menus()
+    E006 | GET    | /api/auth/permissions | auth_api.py | auth_get_permissions()
+    E008 | GET    | /api/auth/sso/authorize | auth_api.py | auth_sso_authorize()
+    E011 | GET    | /api/calculation-methods | calculation_methods_api.py | calculation_methods_list_calculation_methods()
+    E013 | GET    | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_api.py | calculation_methods_get_calculation_method()
+    E016 | GET    | /api/contracts | contracts_api.py | contracts_list_contracts()
+    E018 | GET    | /api/contracts/{id} | contracts_api.py | contracts_get_contract()
+    E021 | GET    | /api/_frontend-bind/snapshot | frontend_bind_meta_api.py | frontend_bind_meta_get_frontend_bind_snapshot()
+    E022 | GET    | /api/catalog/brands | inspection_catalog_api.py | catalog_list_brands()
+    E026 | GET    | /api/catalog/grades | inspection_catalog_api.py | catalog_list_grades()
+    E030 | GET    | /api/catalog/models | inspection_catalog_api.py | catalog_list_models()
+    E034 | GET    | /api/catalog/specs | inspection_catalog_api.py | catalog_list_specs()
+    E038 | GET    | /api/inspection/links/object-parameter | inspection_dictionary_api.py | inspection_dictionary_list_object_parameter_links()
+    E041 | GET    | /api/inspection/links/object-standard | inspection_dictionary_api.py | inspection_dictionary_list_object_standard_links()
+    E044 | GET    | /api/inspection/links/specialty-object | inspection_dictionary_api.py | inspection_dictionary_list_specialty_object_links()
+    E047 | GET    | /api/inspection/links/standard-parameter | inspection_dictionary_api.py | inspection_dictionary_list_standard_parameter_links()
+    E050 | GET    | /api/inspection/objects | inspection_dictionary_api.py | inspection_dictionary_list_objects()
+    E054 | GET    | /api/inspection/parameters | inspection_dictionary_api.py | inspection_dictionary_list_parameters()
+    E058 | GET    | /api/inspection/specialties | inspection_dictionary_api.py | inspection_dictionary_list_specialties()
+    E062 | GET    | /api/inspection/standards | inspection_dictionary_api.py | inspection_dictionary_list_standards()
+    E066 | GET    | /api/param-interfaces | param_interfaces_api.py | param_interfaces_list_param_interfaces()
+    E068 | GET    | /api/param-interfaces/links | param_interfaces_api.py | param_interfaces_list_param_interface_links()
+    E071 | GET    | /api/param-interfaces/{code} | param_interfaces_api.py | param_interfaces_get_param_interface()
+    E074 | GET    | /api/receipts | receipts_api.py | receipts_list_receipts()
+    E083 | GET    | /api/receipts/{id} | receipts_api.py | receipts_get_receipt()
+    E086 | GET    | /api/receipts/{id}/history | receipts_api.py | receipts_get_receipt_history()
+    E102 | GET    | /api/samples | samples_api.py | samples_list_samples()
+    E104 | GET    | /api/samples/{id} | samples_api.py | samples_get_sample()
+    E110 | GET    | /api/technical-requirements | technical_requirements_api.py | technical_requirements_list_technical_requirements()
+    E112 | GET    | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_api.py | technical_requirements_get_technical_requirement()
+    E115 | GET    | /api/test-records | test_records_api.py | test_records_list_test_records()
+    E117 | GET    | /api/test-records/{id} | test_records_api.py | test_records_get_test_record()
+  [写 71 个]
+    E001 | POST   | /api/auth/login | auth_api.py | auth_login()
+    E002 | POST   | /api/auth/logout | auth_api.py | auth_logout()
+    E005 | POST   | /api/auth/native-login | auth_api.py | auth_native_login()
+    E007 | POST   | /api/auth/refresh | auth_api.py | auth_refresh()
+    E009 | POST   | /api/auth/sso/callback | auth_api.py | auth_sso_callback()
+    E010 | POST   | /api/auth/switch-tenant | auth_api.py | auth_switch_tenant()
+    E012 | POST   | /api/calculation-methods | calculation_methods_api.py | calculation_methods_create_calculation_method()
+    E014 | PUT    | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_api.py | calculation_methods_update_calculation_method()
+    E015 | DELETE | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_api.py | calculation_methods_delete_calculation_method()
+    E017 | POST   | /api/contracts | contracts_api.py | contracts_create_contract()
+    E019 | PUT    | /api/contracts/{id} | contracts_api.py | contracts_update_contract()
+    E020 | DELETE | /api/contracts/{id} | contracts_api.py | contracts_delete_contract()
+    E023 | POST   | /api/catalog/brands | inspection_catalog_api.py | catalog_create_brand()
+    E024 | PUT    | /api/catalog/brands/{code} | inspection_catalog_api.py | catalog_update_brand()
+    E025 | DELETE | /api/catalog/brands/{code} | inspection_catalog_api.py | catalog_delete_brand()
+    E027 | POST   | /api/catalog/grades | inspection_catalog_api.py | catalog_create_grade()
+    E028 | PUT    | /api/catalog/grades/{code} | inspection_catalog_api.py | catalog_update_grade()
+    E029 | DELETE | /api/catalog/grades/{code} | inspection_catalog_api.py | catalog_delete_grade()
+    E031 | POST   | /api/catalog/models | inspection_catalog_api.py | catalog_create_model()
+    E032 | PUT    | /api/catalog/models/{code} | inspection_catalog_api.py | catalog_update_model()
+    E033 | DELETE | /api/catalog/models/{code} | inspection_catalog_api.py | catalog_delete_model()
+    E035 | POST   | /api/catalog/specs | inspection_catalog_api.py | catalog_create_spec()
+    E036 | PUT    | /api/catalog/specs/{code} | inspection_catalog_api.py | catalog_update_spec()
+    E037 | DELETE | /api/catalog/specs/{code} | inspection_catalog_api.py | catalog_delete_spec()
+    E039 | POST   | /api/inspection/links/object-parameter | inspection_dictionary_api.py | inspection_dictionary_link_object_parameter()
+    E040 | DELETE | /api/inspection/links/object-parameter | inspection_dictionary_api.py | inspection_dictionary_unlink_object_parameter()
+    E042 | POST   | /api/inspection/links/object-standard | inspection_dictionary_api.py | inspection_dictionary_link_object_standard()
+    E043 | DELETE | /api/inspection/links/object-standard | inspection_dictionary_api.py | inspection_dictionary_unlink_object_standard()
+    E045 | POST   | /api/inspection/links/specialty-object | inspection_dictionary_api.py | inspection_dictionary_link_specialty_object()
+    E046 | DELETE | /api/inspection/links/specialty-object | inspection_dictionary_api.py | inspection_dictionary_unlink_specialty_object()
+    E048 | POST   | /api/inspection/links/standard-parameter | inspection_dictionary_api.py | inspection_dictionary_link_standard_parameter()
+    E049 | DELETE | /api/inspection/links/standard-parameter | inspection_dictionary_api.py | inspection_dictionary_unlink_standard_parameter()
+    E051 | POST   | /api/inspection/objects | inspection_dictionary_api.py | inspection_dictionary_create_object()
+    E052 | PUT    | /api/inspection/objects/{code} | inspection_dictionary_api.py | inspection_dictionary_update_object()
+    E053 | DELETE | /api/inspection/objects/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_object()
+    E055 | POST   | /api/inspection/parameters | inspection_dictionary_api.py | inspection_dictionary_create_parameter()
+    E056 | PUT    | /api/inspection/parameters/{code} | inspection_dictionary_api.py | inspection_dictionary_update_parameter()
+    E057 | DELETE | /api/inspection/parameters/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_parameter()
+    E059 | POST   | /api/inspection/specialties | inspection_dictionary_api.py | inspection_dictionary_create_specialty()
+    E060 | PUT    | /api/inspection/specialties/{code} | inspection_dictionary_api.py | inspection_dictionary_update_specialty()
+    E061 | DELETE | /api/inspection/specialties/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_specialty()
+    E063 | POST   | /api/inspection/standards | inspection_dictionary_api.py | inspection_dictionary_create_standard()
+    E064 | PUT    | /api/inspection/standards/{code} | inspection_dictionary_api.py | inspection_dictionary_update_standard()
+    E065 | DELETE | /api/inspection/standards/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_standard()
+    E067 | POST   | /api/param-interfaces | param_interfaces_api.py | param_interfaces_create_param_interface()
+    E069 | POST   | /api/param-interfaces/links | param_interfaces_api.py | param_interfaces_link_param_interface()
+    E070 | DELETE | /api/param-interfaces/links | param_interfaces_api.py | param_interfaces_unlink_param_interface()
+    E072 | PUT    | /api/param-interfaces/{code} | param_interfaces_api.py | param_interfaces_update_param_interface()
+    E073 | DELETE | /api/param-interfaces/{code} | param_interfaces_api.py | param_interfaces_delete_param_interface()
+    E075 | POST   | /api/receipts | receipts_api.py | receipts_create_receipt()
+    E076 | POST   | /api/receipts/approve/act | receipts_api.py | receipts_act_flow_approve()
+    E077 | POST   | /api/receipts/archived/act | receipts_api.py | receipts_act_flow_archived()
+    E078 | POST   | /api/receipts/assigning/act | receipts_api.py | receipts_act_flow_assigning()
+    E079 | POST   | /api/receipts/data-entry/act | receipts_api.py | receipts_act_flow_data_entry()
+    E080 | POST   | /api/receipts/issuance/act | receipts_api.py | receipts_act_flow_issuance()
+    E081 | POST   | /api/receipts/receiving/act | receipts_api.py | receipts_act_flow_receiving()
+    E082 | POST   | /api/receipts/review/act | receipts_api.py | receipts_act_flow_review()
+    E084 | PUT    | /api/receipts/{id} | receipts_api.py | receipts_update_receipt()
+    E085 | DELETE | /api/receipts/{id} | receipts_api.py | receipts_delete_receipt()
+    E087 | PUT    | /api/receipts/{id}/task | receipts_api.py | receipts_assign_task()
+    E103 | POST   | /api/samples | samples_api.py | samples_create_sample()
+    E105 | PUT    | /api/samples/{id} | samples_api.py | samples_update_sample()
+    E106 | DELETE | /api/samples/{id} | samples_api.py | samples_delete_sample()
+    E107 | PUT    | /api/samples/{id}/ext | samples_api.py | samples_update_sample_ext()
+    E111 | POST   | /api/technical-requirements | technical_requirements_api.py | technical_requirements_create_technical_requirement()
+    E113 | PUT    | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_api.py | technical_requirements_update_technical_requirement()
+    E114 | DELETE | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_api.py | technical_requirements_delete_technical_requirement()
+    E116 | POST   | /api/test-records | test_records_api.py | test_records_create_test_record()
+    E118 | PUT    | /api/test-records/{id} | test_records_api.py | test_records_update_test_record()
+    E119 | DELETE | /api/test-records/{id} | test_records_api.py | test_records_delete_test_record()
+    E120 | PATCH  | /api/test-records/{id}/verdict | test_records_api.py | test_records_set_verdict()
+  [报表 16 个]
+    E088 | GET    | /api/report-names | report_names_api.py | report_names_list_report_names()
+    E089 | POST   | /api/report-names | report_names_api.py | report_names_create_report_name()
+    E090 | GET    | /api/report-names/links/object | report_names_api.py | report_names_list_object_report_name_links()
+    E091 | POST   | /api/report-names/links/object | report_names_api.py | report_names_link_object_report_name()
+    E092 | DELETE | /api/report-names/links/object | report_names_api.py | report_names_unlink_object_report_name()
+    E093 | GET    | /api/report-names/links/parameter | report_names_api.py | report_names_list_report_name_parameter_links()
+    E094 | POST   | /api/report-names/links/parameter | report_names_api.py | report_names_link_report_name_parameter()
+    E095 | DELETE | /api/report-names/links/parameter | report_names_api.py | report_names_unlink_report_name_parameter()
+    E096 | GET    | /api/report-names/links/standard | report_names_api.py | report_names_list_report_name_standard_links()
+    E097 | POST   | /api/report-names/links/standard | report_names_api.py | report_names_link_report_name_standard()
+    E098 | DELETE | /api/report-names/links/standard | report_names_api.py | report_names_unlink_report_name_standard()
+    E099 | GET    | /api/report-names/{code} | report_names_api.py | report_names_get_report_name()
+    E100 | PUT    | /api/report-names/{code} | report_names_api.py | report_names_update_report_name()
+    E101 | DELETE | /api/report-names/{code} | report_names_api.py | report_names_delete_report_name()
+    E108 | GET    | /api/summary | summary_api.py | summary_get_report_summary()
+    E109 | GET    | /api/summary/stats | summary_api.py | summary_get_dashboard_stats()
+
+-- 段D 反例清单素材（纯机械转写，理由判断归正文）--
+组1 身份面 auth 域（10 端点）:
+    E001 | POST   | /api/auth/login | auth_login()
+    E002 | POST   | /api/auth/logout | auth_logout()
+    E003 | GET    | /api/auth/me | auth_get_current_user()
+    E004 | GET    | /api/auth/menus | auth_get_menus()
+    E005 | POST   | /api/auth/native-login | auth_native_login()
+    E006 | GET    | /api/auth/permissions | auth_get_permissions()
+    E007 | POST   | /api/auth/refresh | auth_refresh()
+    E008 | GET    | /api/auth/sso/authorize | auth_sso_authorize()
+    E009 | POST   | /api/auth/sso/callback | auth_sso_callback()
+    E010 | POST   | /api/auth/switch-tenant | auth_switch_tenant()
+组2 配置面（catalog 16 + calculation-methods 5 + technical-requirements 5 + param-interfaces 8 = 34 端点）:
+    E022 | GET    | /api/catalog/brands | catalog_list_brands()
+    E023 | POST   | /api/catalog/brands | catalog_create_brand()
+    E024 | PUT    | /api/catalog/brands/{code} | catalog_update_brand()
+    E025 | DELETE | /api/catalog/brands/{code} | catalog_delete_brand()
+    E026 | GET    | /api/catalog/grades | catalog_list_grades()
+    E027 | POST   | /api/catalog/grades | catalog_create_grade()
+    E028 | PUT    | /api/catalog/grades/{code} | catalog_update_grade()
+    E029 | DELETE | /api/catalog/grades/{code} | catalog_delete_grade()
+    E030 | GET    | /api/catalog/models | catalog_list_models()
+    E031 | POST   | /api/catalog/models | catalog_create_model()
+    E032 | PUT    | /api/catalog/models/{code} | catalog_update_model()
+    E033 | DELETE | /api/catalog/models/{code} | catalog_delete_model()
+    E034 | GET    | /api/catalog/specs | catalog_list_specs()
+    E035 | POST   | /api/catalog/specs | catalog_create_spec()
+    E036 | PUT    | /api/catalog/specs/{code} | catalog_update_spec()
+    E037 | DELETE | /api/catalog/specs/{code} | catalog_delete_spec()
+    E011 | GET    | /api/calculation-methods | calculation_methods_list_calculation_methods()
+    E012 | POST   | /api/calculation-methods | calculation_methods_create_calculation_method()
+    E013 | GET    | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_get_calculation_method()
+    E014 | PUT    | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_update_calculation_method()
+    E015 | DELETE | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_delete_calculation_method()
+    E110 | GET    | /api/technical-requirements | technical_requirements_list_technical_requirements()
+    E111 | POST   | /api/technical-requirements | technical_requirements_create_technical_requirement()
+    E112 | GET    | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_get_technical_requirement()
+    E113 | PUT    | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_update_technical_requirement()
+    E114 | DELETE | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_delete_technical_requirement()
+    E066 | GET    | /api/param-interfaces | param_interfaces_list_param_interfaces()
+    E067 | POST   | /api/param-interfaces | param_interfaces_create_param_interface()
+    E068 | GET    | /api/param-interfaces/links | param_interfaces_list_param_interface_links()
+    E069 | POST   | /api/param-interfaces/links | param_interfaces_link_param_interface()
+    E070 | DELETE | /api/param-interfaces/links | param_interfaces_unlink_param_interface()
+    E071 | GET    | /api/param-interfaces/{code} | param_interfaces_get_param_interface()
+    E072 | PUT    | /api/param-interfaces/{code} | param_interfaces_update_param_interface()
+    E073 | DELETE | /api/param-interfaces/{code} | param_interfaces_delete_param_interface()
+组3 前端专用 _frontend-bind 域（1 端点）:
+    E021 | GET    | /api/_frontend-bind/snapshot | frontend_bind_meta_get_frontend_bind_snapshot()
+组4 危险写：全部 DELETE 端点（24 个，路径清单）:
+    E015 | DELETE | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_delete_calculation_method()
+    E020 | DELETE | /api/contracts/{id} | contracts_delete_contract()
+    E025 | DELETE | /api/catalog/brands/{code} | catalog_delete_brand()
+    E029 | DELETE | /api/catalog/grades/{code} | catalog_delete_grade()
+    E033 | DELETE | /api/catalog/models/{code} | catalog_delete_model()
+    E037 | DELETE | /api/catalog/specs/{code} | catalog_delete_spec()
+    E040 | DELETE | /api/inspection/links/object-parameter | inspection_dictionary_unlink_object_parameter()
+    E043 | DELETE | /api/inspection/links/object-standard | inspection_dictionary_unlink_object_standard()
+    E046 | DELETE | /api/inspection/links/specialty-object | inspection_dictionary_unlink_specialty_object()
+    E049 | DELETE | /api/inspection/links/standard-parameter | inspection_dictionary_unlink_standard_parameter()
+    E053 | DELETE | /api/inspection/objects/{code} | inspection_dictionary_delete_object()
+    E057 | DELETE | /api/inspection/parameters/{code} | inspection_dictionary_delete_parameter()
+    E061 | DELETE | /api/inspection/specialties/{code} | inspection_dictionary_delete_specialty()
+    E065 | DELETE | /api/inspection/standards/{code} | inspection_dictionary_delete_standard()
+    E070 | DELETE | /api/param-interfaces/links | param_interfaces_unlink_param_interface()
+    E073 | DELETE | /api/param-interfaces/{code} | param_interfaces_delete_param_interface()
+    E085 | DELETE | /api/receipts/{id} | receipts_delete_receipt()
+    E092 | DELETE | /api/report-names/links/object | report_names_unlink_object_report_name()
+    E095 | DELETE | /api/report-names/links/parameter | report_names_unlink_report_name_parameter()
+    E098 | DELETE | /api/report-names/links/standard | report_names_unlink_report_name_standard()
+    E101 | DELETE | /api/report-names/{code} | report_names_delete_report_name()
+    E106 | DELETE | /api/samples/{id} | samples_delete_sample()
+    E114 | DELETE | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_delete_technical_requirement()
+    E119 | DELETE | /api/test-records/{id} | test_records_delete_test_record()
+
+组间合计校验: 组1=10 组2=34 组3=1 组4=24（组间允许语义交叠，不要求加和=120）

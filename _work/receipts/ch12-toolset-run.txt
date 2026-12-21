@@ -1,0 +1,47 @@
+# ch12 toolset_errors.py 编排形态实测回执
+日期: 2026-12-17
+环境: Python 3.10.11 / mcp==2.3.0 / mcp-types==2.3.0 / httpx2==2.14.0
+spec revision: 2026-07-28（version-lock.json 冻结口径）
+工作目录: output/xr-know-027/code/mcp-book 仓根
+命令: .venv/Scripts/python.exe -X utf8 lab/ch12/toolset_errors.py
+退出码: 0（五段全过）
+---- 输出全文 ----
+=== STAGE-0 启动实验 server（port=8215）===
+STAGE-0> 端口 8215 就绪
+=== STAGE-1 正常路径对照 ===
+TOOLS> 工具面: list_samples, query_sample, submit_test_result, deliberate_fail
+OK> isError: False
+OK> structuredContent: {"sample_code": "S-2024-0101", "lab_name": "检测一室", "item": "混凝土抗压强度", "range_min": 20.0, "range_max": 80.0}
+OK> wire 原貌首 200 字: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "error-demo", "version": ""}}, "content": [{"type": "text", "text": "{\n  \"sample_code\": \"S-2024-0101\",\n  \"lab_name\": \"检测一室\",\n  \"it
+OK> 判读: 成功结果 isError=false，业务字段 snake_case 装进 structuredContent
+=== STAGE-2 业务层错误分支 ===
+NOTFOUND> isError: True
+NOTFOUND> content[0].text: Error executing tool query_sample: {"error_code": "SAMPLE_NOT_FOUND", "message": "样品编号不存在: S-9999-9999", "retryable": false, "hint": "先用 list_samples 取有效编号再查询"}
+NOTFOUND> structuredContent: None
+NOTFOUND> 负载还原: {"error_code": "SAMPLE_NOT_FOUND", "message": "样品编号不存在: S-9999-9999", "retryable": false, "hint": "先用 list_samples 取有效编号再查询"}
+RANGE> isError: True
+RANGE> content[0].text: Error executing tool submit_test_result: {"error_code": "VALUE_OUT_OF_RANGE", "message": "测量值 0.35 超出 室内空气甲醛浓度 合法区间 [0.0, 0.1]", "retryable": true, "hint": "核对单位与数值后重试，或确认样品适用标准", "expected_range": [0.0, 0.1], "received": 0.35}
+RANGE> 负载还原: {"error_code": "VALUE_OUT_OF_RANGE", "message": "测量值 0.35 超出 室内空气甲醛浓度 合法区间 [0.0, 0.1]", "retryable": true, "hint": "核对单位与数值后重试，或确认样品适用标准", "expected_range": [0.0, 0.1], "received": 0.35}
+ENUM> isError: True
+ENUM> content[0].text: Error executing tool submit_test_result: 1 validation error for submit_test_resultArguments
+conclusion
+  Input should be '合格' or '不合格' [type=literal_error, input_value='作废', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+ENUM> 判读: schema 写死的 Literal 枚举在入口拦下，错误消息自带纠正线索
+=== STAGE-3 故意失败用例（deliberate_fail）===
+D-NOTFOUND> isError: True
+D-NOTFOUND> content[0].text: Error executing tool deliberate_fail: {"error_code": "SAMPLE_NOT_FOUND", "message": "查无此件: 演示触发", "retryable": false, "hint": "这是故意失败用例，负载形态仅供对照"}
+D-RANGE> isError: True
+D-RANGE> content[0].text: Error executing tool deliberate_fail: {"error_code": "VALUE_OUT_OF_RANGE", "message": "这是故意失败用例：越界读数", "retryable": true, "hint": "这是故意失败用例，负载形态仅供对照"}
+D-CRASH> isError: True
+D-CRASH> content[0].text: Error executing tool deliberate_fail
+D-CRASH> 判读: 预期失败带负载可自恢复，crash 只报 generic——两层语义各自成立
+=== STAGE-4 协议层对照（JSON-RPC error 信封）===
+RAW-NONAME> 状态码: 400
+RAW-NONAME> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"error":{"code":-32020,"message":"mcp-name header does not match the request body's 'name' parameter"}}
+RAW-NONAME> error.code: -32020
+RAW-NONAME> error.message: mcp-name header does not match the request body's 'name' parameter
+RAW-NONAME> 判读: 协议层拒绝走 error 信封——与工具层 isError=true 的结果形态两分
+=== STAGE-5 受控退出 ===
+STAGE-5> 端口已释放: True
+PASS> 正常路径 / 错误分支 / 故意失败用例 / 协议层对照 / 受控退出 全部通过

@@ -1,0 +1,43 @@
+
+===== STAGE-0 环境点验与容器路线申报 =====
+python> 3.10.11（mcp-book 仓根 .venv）
+PASS> mcp 版本冻结口径：mcp==2.3.0（spec revision 2026-07-28）
+DECL> 容器路线申报：本机无容器运行时（docker 命令不可用），镜像构建/容器起服未实测，全章零容器量化数字；等价构式=干净 venv 只装 Dockerfile 声明依赖集，安装解析同源。
+PASS> 容器路线申报一致：shutil.which('docker')=None
+
+===== STAGE-1 等价构式：干净 venv 只装 Dockerfile 声明依赖集 =====
+PARSED> Dockerfile 依赖声明：mcp==2.3.0
+VENV> 等价 venv 基座 python 3.11.7（与 Dockerfile python:3.11-slim 同主版本）
+PASS> 等价 venv 安装声明集：pip install mcp==2.3.0
+FREEZE> 等价 venv 安装 29 包，mcp 面实录：httpx2==2.18.1 / mcp==2.3.0 / mcp-types==2.3.0 / pydantic==2.14.4 / sse-starlette==4.0.1 / starlette==1.10.0 / uvicorn==0.58.0
+PASS> 声明集对拍 freeze：mcp==2.3.0
+
+===== STAGE-2 容器形态起服与四发探针（等价 venv 解释器） =====
+PASS> 端口就绪：127.0.0.1:8290
+BOOT> server_container.py 已按容器形态参数拉起（host=0.0.0.0 port=8290，等价 venv python）
+PASS> 0.0.0.0 绑定面连通（局域网 IP）：192.168.31.230:8290
+PASS> SDK tools/list：共 2 工具：list_labs、get_test_records
+PASS> SDK tools/call list_labs：3 座实验室全返回
+PASS> SDK tools/call get_test_records：limit=2 截断生效
+PASS> SDK 故意失败一发（未知实验室名）：工具层错误走 isError：Error executing tool get_test_records
+PASS> 四发探针全通过
+EXIT> server 进程退出码 1（Windows terminate 面；容器内 SIGTERM 优雅退出未实测，容器路线申报覆盖）
+
+===== STAGE-3 静态契约对账：三件清单逐行机检 =====
+PASS> Dockerfile 基底 python:3.11-slim
+PASS> Dockerfile EXPOSE 8290
+PASS> Dockerfile CMD 指向 server_container.py
+PASS> Dockerfile RUN 声明 mcp==2.3.0（冻结口径）
+PASS> Dockerfile 层外补装禁令（RUN 行唯一）
+PASS> compose ports 宿主:容器同值 8290:8290
+PASS> compose env_file 指向 .env
+PASS> compose healthcheck TCP 探活（镜像内 python）
+PASS> compose restart 策略 unless-stopped
+PASS> compose build.dockerfile 路径在盘：lab/ch29/Dockerfile
+PASS> env 三件套 key 集一致（.env.example == 进程读取面）：keys=['MCP_LOG_LEVEL'] / 进程读取=['MCP_LOG_LEVEL']
+PASS> 端口依赖：8290 与在册占用零冲突：在册：8210、8211、8216、8230、8250、8251、8260、8261、8270、8271、8280、5107、5108、5207
+
+===== STAGE-4 端口释放与结论 =====
+PASS> 端口已释放：127.0.0.1:8290 不再监听
+
+CONCLUSION> ch29-deploy PASS：等价构式+四发探针+静态契约三件套；容器路线申报在案（无容器运行时，镜像面零量化数字，留待有容器环境补测）。

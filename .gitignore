@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .venv/
+_work/*
+!_work/receipts/
+lab/ch14/_work/pyjwt-2.10.1/

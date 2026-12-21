@@ -1,0 +1,62 @@
+# ch13-inspect.txt — ch13 SDK resources/prompts 实装面探针回执
+实测日: 2026-12-17
+环境: mcp-book 仓 .venv（python 3.10.11）
+版本: mcp==2.3.0（importlib.metadata 实读）| mcp-types==2.3.0 | spec revision 2026-07-28
+命令: cd output/xr-know-027/code/mcp-book && .venv/Scripts/python.exe -X utf8 lab/ch13/_work/inspect_resources_prompts.py
+---
+=== STAGE-0 启动探针 server（port=8216）===
+STAGE-0> 端口 8216 就绪
+=== PROBE-R1 list_resources 静态资源 wire 形态 ===
+R1> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "resources": [{"name": "latest-weekly", "uri": "stats://weekly/latest", "description": "", "mimeType": "text/plain"}, {"name": "weekly_index", "uri": "stats://weekly-index", "description": "", "mimeType": "application/json"}], "resultType": "complete"}
+R1> 判读: 静态资源 uri 无参数，mimeType 字段 camelCase（结构性字段）
+=== PROBE-R2 list_resource_templates 模板资源 wire 形态 ===
+R2> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "resourceTemplates": [{"name": "weekly_by_id", "uriTemplate": "stats://weekly/{week_id}", "description": "", "mimeType": "text/plain"}], "resultType": "complete"}
+R2> 判读: 模板资源 uriTemplate 带 {week_id} 参数占位
+=== PROBE-R3 read_resource 文本内容（text 字段）===
+R3> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "contents": [{"uri": "stats://weekly/latest", "mimeType": "text/plain", "text": "本周收到样品 38 件，完成检测 41 件，合格率 98.1%，积压 4 件。"}], "resultType": "complete"}
+R3> 判读: contents[0] 类型 TextResourceContents 读数: 本周收到样品 38 件，完成检测 41 件，合格率 98.1%，积压 4 件。
+=== PROBE-R4 read_resource bytes 内容（blob 字段）===
+R4> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "contents": [{"uri": "stats://weekly-index", "mimeType": "application/json", "blob": "eyJ3ZWVrcyI6IFsiMjAyNi1XNTAiLCAiMjAyNi1XNTEiXX0="}], "resultType": "complete"}
+R4> 判读: bytes 返回进 blob 字段，mime_type application/json
+=== PROBE-R5 模板资源按实参 URI 读取 ===
+R5> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "contents": [{"uri": "stats://weekly/2026-W50", "mimeType": "text/plain", "text": "本周收到样品 42 件，完成检测 35 件，合格率 96.9%，积压 7 件。"}], "resultType": "complete"}
+R5> 判读: 模板匹配 {week_id}=2026-W50，函数收到实参后渲染内容
+=== PROBE-R6 模板命中但业务无数据：函数自行返回提示文本 ===
+R6> contents[0].text: 周报 9999 不存在
+R6> 判读: 模板匹配成功即算读取成功，「周报不存在」是业务提示文本不是协议错误——错误语义由 server 侧自行定义
+=== PROBE-R7 读完全未知的 URI ===
+R7> 异常类型: MCPError code: -32602 message: Unknown resource: stats://does-not-exist
+R7> 判读: 无模板可匹配、无静态注册的 URI 才是协议层读取失败
+=== PROBE-S1 listen + notify_resource_updated 更新通知 ===
+S1> honored: {"resourceSubscriptions": ["stats://weekly/latest"]}
+S1> event 类型: ResourceUpdated
+S1> event.uri: stats://weekly/latest
+S1> 判读: server 侧 Context.notify_resource_updated 经 subscriptions/listen 流送达客户端
+=== PROBE-S2 旧版 subscribe_resource 在 2.3.0 上的行为 ===
+S2> 异常类型: MCPError code: -32601 Method not found
+S2> warning: MCPDeprecationWarning resources/subscribe is removed as of 2026-07-28; use Client.listen() instead.
+S2> warning: MCPDeprecationWarning resources/subscribe is removed as of 2026-07-28; use Client.listen() instead.
+S2> 判读: resources/subscribe 已随 2026-07-28 移除，SDK 标 deprecated
+=== PROBE-P1 list_prompts wire 形态 ===
+P1> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "prompts": [{"name": "weekly_brief", "description": "生成周报摘要的消息模板。", "arguments": [{"name": "week_id", "required": true}, {"name": "focus", "required": false}]}, {"name": "weekly_review", "description": "多消息模板：user 提问 + assistant 先答框架，验证 messages 序列形态。", "arguments": [{"name": "week_id", "required": true}]}, {"name": "weekly_embedded", "description": "内嵌 resource 的模板：content type=resource，验证模板引用资源的形态。", "arguments": [{"name": "week_id", "required": true}]}], "resultType"
+P1> 判读: arguments 由函数签名推导，required 标注必填项
+=== PROBE-P2 get_prompt 单字符串 → 单条 user 消息 ===
+P2> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "description": "生成周报摘要的消息模板。", "messages": [{"role": "user", "content": {"type": "text", "text": "请基于周报 2026-W50 写一段概况摘要。"}}], "resultType": "complete"}
+P2> 判读: 返回 messages[0].role=user，裸字符串被 SDK 包装成 user 消息
+=== PROBE-P3 get_prompt 可选参数缺省 ===
+P3> messages[0].content.text: 请基于周报 2026-W51 写一段概况摘要。
+P3> 判读: focus 缺省值「概况」生效，prompt 参数可带 Python 默认值
+=== PROBE-P4 get_prompt 多消息模板 ===
+P4> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "description": "多消息模板：user 提问 + assistant 先答框架，验证 messages 序列形态。", "messages": [{"role": "user", "content": {"type": "text", "text": "请审阅周报 2026-W50，指出数据异常。"}}, {"role": "assistant", "content": {"type": "text", "text": "我先按样品量、合格率、积压三项逐条核对。"}}], "resultType": "complete"}
+P4> roles: ['user', 'assistant']
+P4> 判读: 列表返回逐条成 message，role 可指定
+=== PROBE-P5 get_prompt 内嵌 resource 的模板 ===
+P5> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "ch13-probe", "version": ""}}, "description": "内嵌 resource 的模板：content type=resource，验证模板引用资源的形态。", "messages": [{"role": "user", "content": {"type": "resource", "resource": {"uri": "stats://weekly/2026-W51", "mimeType": "text/plain", "text": "本周收到样品 38 件，完成检测 41 件，合格率 98.1%，积压 4 件。"}}}], "resultType": "complete"}
+P5> content type: resource | 内嵌 uri: stats://weekly/2026-W51
+P5> 判读: 模板可内嵌 resource 内容块——resource 管数据、prompt 管话术，可嵌套组合
+=== PROBE-P6 必填参数缺失 ===
+P6> 异常类型: MCPError code: -32603 message: Internal server error
+PASS> resources/prompts 实装面探针全部通过
+---EXIT=0
+实测版本面: mcp==2.3.0 | mcp-types==2.3.0 | httpx2==2.14.0 | pydantic==2.14.4（pip freeze 逐项实读，2026-12-17）
+探针件: lab/ch13/_work/probe_server.py + lab/ch13/_work/inspect_resources_prompts.py（一次性探针件，不进正文清单）

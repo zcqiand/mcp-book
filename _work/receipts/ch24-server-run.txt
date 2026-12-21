@@ -1,0 +1,29 @@
+===== ch024 saas 本地起服实测回执 =====
+date: 2026-12-17
+case repo: saas-identity-platform-fastapi @ v0.1.9-20261102（冻结快照 worktree，detached HEAD 8ed1a6e；只读摘录+起服验证）
+python: 3.11.7（saas-identity-platform-fastapi/.venv）
+dep: fastapi==0.141.1 / sqlalchemy==2.1.1
+env: DATABASE_URL=127.0.0.1:54321/saas_ch24_verify（演示验证库）；JWT/CORS=演示值，非真实凭据
+transport: uvicorn http  port: 5107
+startup elapsed: 1.04 s (process spawn -> /health 200)
+probe GET /health -> 200 body[:120]=''
+probe GET / -> 307 body[:120]=''
+probe GET /docs -> 200 body[:120]='
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  '
+probe GET /api/v1/me -> 401 body[:120]='{"code":"INVALID_CREDENTIALS","message":"Bearer token required"}'
+server terminated rc=1
+port 5107 released: True
+--- startup log (head, verbatim from log file) ---
+  | INFO:     Started server process [960]
+  | INFO:     Waiting for application startup.
+  | INFO:     Application startup complete.
+  | INFO:     Uvicorn running on http://127.0.0.1:5107 (Press CTRL+C to quit)
+  | INFO:     127.0.0.1:3735 - "GET /health HTTP/1.1" 200 OK
+  | INFO:     127.0.0.1:3764 - "GET /health HTTP/1.1" 200 OK
+  | INFO:     127.0.0.1:3765 - "GET / HTTP/1.1" 307 Temporary Redirect
+  | INFO:     127.0.0.1:3767 - "GET /docs HTTP/1.1" 200 OK
+  | INFO:     127.0.0.1:3769 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized

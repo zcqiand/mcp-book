@@ -1,0 +1,148 @@
+MCP Inspector 实测回执：正件 server_stdio.py（2 工具）
+====================================
+
+命令原文、cwd、测量日、版本与 help 原文见 ch06-inspector-help.txt。
+本文件仅录正件三方法逐字输出。被测件: lab/ch06/server_stdio.py
+Inspector 实跑版本: 2.13.0（npx 缓存命中，详见 help 回执版本点验节）
+
+------------------------------------
+[1] 命令原文:
+  npx --yes @modelcontextprotocol/inspector --cli .venv/Scripts/python.exe lab/ch06/server_stdio.py --method tools/list
+
+输出（2>&1 合并流逐字）:
+{
+  "tools": [
+    {
+      "name": "list_labs",
+      "description": "返回全部实验室的清单（演示数据）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "list_labsArguments"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Result",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "list_labsOutput"
+      }
+    },
+    {
+      "name": "echo_payload",
+      "description": "原样回显传入的 payload 字符串（报文观察用）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "title": "Payload",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payload"
+        ],
+        "title": "echo_payloadArguments"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "echo_payloadOutput"
+      }
+    }
+  ]
+}
+
+读数: tools 数=2（list_labs / echo_payload），与预期一致。
+
+------------------------------------
+[2] 命令原文:
+  npx --yes @modelcontextprotocol/inspector --cli .venv/Scripts/python.exe lab/ch06/server_stdio.py --method tools/call --tool-name echo_payload --tool-arg payload=hello-ch006
+
+输出（2>&1 合并流逐字）:
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "hello-ch006"
+    }
+  ],
+  "structuredContent": {
+    "result": "hello-ch006"
+  },
+  "isError": false
+}
+
+读数: content[0].text = "hello-ch006"（演示串原样回显），isError=false，
+structuredContent.result 与 text 双面同值。
+
+------------------------------------
+[3] 命令原文:
+  npx --yes @modelcontextprotocol/inspector --cli .venv/Scripts/python.exe lab/ch06/server_stdio.py --method tools/call --tool-name list_labs
+
+输出（2>&1 合并流逐字）:
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"lab_id\": \"LAB-001\",\n  \"lab_name\": \"检测一室\",\n  \"city\": \"北京\"\n}"
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"lab_id\": \"LAB-002\",\n  \"lab_name\": \"检测二室\",\n  \"city\": \"上海\"\n}"
+    },
+    {
+      "type": "text",
+      "text": "{\n  \"lab_id\": \"LAB-003\",\n  \"lab_name\": \"环境实验室\",\n  \"city\": \"广州\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "result": [
+      {
+        "lab_id": "LAB-001",
+        "lab_name": "检测一室",
+        "city": "北京"
+      },
+      {
+        "lab_id": "LAB-002",
+        "lab_name": "检测二室",
+        "city": "上海"
+      },
+      {
+        "lab_id": "LAB-003",
+        "lab_name": "环境实验室",
+        "city": "广州"
+      }
+    ]
+  },
+  "isError": false
+}
+
+读数: 返回 3 实验室（LAB-001 检测一室/北京、LAB-002 检测二室/上海、
+LAB-003 环境实验室/广州），content 为逐条文本块、structuredContent.result
+为同构数组，isError=false。
+
+------------------------------------
+汇总:
+  - 全部三次调用 2>&1 合并输出中零「initialize」字面。
+  - 正件 2 工具注册齐全，echo_payload 回显与 list_labs 三室清单行为均实测通过。

@@ -1,0 +1,64 @@
+===== RUN 1 =====
+startup elapsed: 1.53 s (process spawn -> /health 200)
+probe GET /health -> 200 body[:120]=''
+probe GET /docs -> 200 body[:120]='\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  '
+probe GET /api/auth/me -> 401 body[:120]='{"code":"INVALID_CREDENTIALS","message":"Bearer token required"}'
+server terminated rc=1
+--- startup log (head, verbatim from log file) ---
+  | INFO:     Started server process [19620]
+  | INFO:     Waiting for application startup.
+  | INFO:     Application startup complete.
+
+===== RUN 2 =====
+startup elapsed: 1.54 s (process spawn -> /health 200)
+probe GET /health -> 200 body[:120]=''
+probe GET /docs -> 200 body[:120]='\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  '
+probe GET /api/auth/me -> 401 body[:120]='{"code":"INVALID_CREDENTIALS","message":"Bearer token required"}'
+server terminated rc=1
+--- startup log (head, verbatim from log file) ---
+  | INFO:     Started server process [16104]
+  | INFO:     Waiting for application startup.
+  | INFO:     Application startup complete.
+
+===== RUN 3 =====
+startup elapsed: 1.55 s (process spawn -> /health 200)
+probe GET /health -> 200 body[:120]=''
+probe GET /docs -> 200 body[:120]='\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  '
+probe GET /api/auth/me -> 401 body[:120]='{"code":"INVALID_CREDENTIALS","message":"Bearer token required"}'
+server terminated rc=1
+--- startup log (head, verbatim from log file) ---
+  | INFO:     Started server process [13348]
+  | INFO:     Waiting for application startup.
+  | INFO:     Application startup complete.
+
+
+===== 验证库收口（批末残留申报用，只记录暂不删除）=====
+database: lab_ch15_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+schema source: 冻结 tag v0.1.6-20261210 entities.py Base.metadata.create_all（conftest.py 同款配方）
+table count: 25
+  __drizzle_migrations: 0 rows
+  contracts: 0 rows
+  inspection_brands: 0 rows
+  inspection_calculation_methods: 0 rows
+  inspection_grades: 0 rows
+  inspection_models: 0 rows
+  inspection_object_parameters: 0 rows
+  inspection_object_report_names: 0 rows
+  inspection_object_standards: 0 rows
+  inspection_objects: 0 rows
+  inspection_param_interface_links: 0 rows
+  inspection_param_interfaces: 0 rows
+  inspection_parameters: 0 rows
+  inspection_report_name_parameters: 0 rows
+  inspection_report_name_standards: 0 rows
+  inspection_report_names: 0 rows
+  inspection_specialties: 0 rows
+  inspection_specialty_objects: 0 rows
+  inspection_specs: 0 rows
+  inspection_standard_parameters: 0 rows
+  inspection_standards: 0 rows
+  inspection_technical_requirements: 0 rows
+  sample_receipts: 0 rows
+  samples: 0 rows
+  test_records: 0 rows
+row total: 0

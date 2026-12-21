@@ -1,0 +1,44 @@
+# ch13-resource-run.txt — report_resource.py 编排形态完整实验回执
+实测日: 2026-12-17
+环境: mcp-book 仓 .venv（python 3.10.11）| mcp==2.3.0 | mcp-types==2.3.0 | spec revision 2026-07-28
+命令: cd output/xr-know-027/code/mcp-book && .venv/Scripts/python.exe -X utf8 lab/ch13/report_resource.py
+退出码: 0（全部断言通过）
+---
+=== STAGE-0 启动对照 server（8217）与主 server（8218）===
+STAGE-0> 双端口就绪
+=== STAGE-1 改造前对照：纯工具路线（legacy server）===
+BEFORE-LIST> 1 次协议请求，method=tools/list
+BEFORE-LIST> 工具面: ['get_weekly_report']
+BEFORE-CALL> 1 次协议请求，method=tools/call
+BEFORE-CALL> 周报文本: 本周收到样品 42 件，完成检测 35 件，合格率 96.9%，积压 7 件。
+BEFORE-CALL> 判读: 首次接入拿一份周报 = 2 次协议请求（发现 1 + 调用 1）
+BEFORE-CALL2> 1 次协议请求，method=tools/call
+BEFORE-CALL2> 判读: 每多拿一期 +1 次调用；且没有更新感知机制——数据变了客户端不知道
+BEFORE-NOTE> 机制注记: 改造前的手工粘贴形态不产生协议请求，动作成本落在作者身上（人工 1 次/周），
+BEFORE-NOTE> 本实验不为人肉环节虚构数字，只计协议层动作。
+=== STAGE-2 改造后对照：resource 路线（主 server）===
+AFTER-LIST> 1 次协议请求，method=resources/list
+AFTER-LIST> 静态资源: ['reports://weekly/latest', 'reports://weekly-index']
+AFTER-LIST-TPL> 1 次协议请求，method=resources/templates/list
+AFTER-LIST-TPL> 模板资源: ['reports://weekly/{week_id}']
+AFTER-READ> 1 次协议请求，method=resources/read
+AFTER-READ> 周报文本: 本周收到样品 42 件，完成检测 35 件，合格率 96.9%，积压 7 件。
+AFTER-READ> 判读: 首次接入拿一份周报 = 2 次协议请求（发现 1 + 读取 1），与工具路线同量
+AFTER-READ2> 1 次协议请求，method=resources/read
+AFTER-READ2> 周报文本: 本周收到样品 38 件，完成检测 41 件，合格率 98.1%，积压 4 件。
+AFTER-READ2> 判读: 已知 URI 模式后每多拿一期 +1 次读取，且无需重新发现——URI 是稳定地址
+AFTER-SUBMIT> 1 次协议请求，method=tools/call
+AFTER-READ3> 1 次协议请求，method=resources/read
+AFTER-READ3> 新周报文本: 本周收到样品 40 件，完成检测 39 件，合格率 97.5%，积压 1 件。
+AFTER-READ3> 判读: 新数据按既有 URI 模板直读即达，资源发现不随数据增长而膨胀
+=== STAGE-3 订阅更新：client.listen + notify_resource_updated ===
+S3> 提交已入库 isError: False
+S3> 事件类型: ResourceUpdated | uri: reports://weekly/2026-W51
+S3> 判读: 提交→事件到达全程 0 次拉取请求——更新感知从「无机制」到「自动推送」
+S3> 重读新周报: 本周收到样品 45 件，完成检测 45 件，合格率 100%，积压 0 件。
+S3> 判读: 事件驱动重读替代了周期性轮询——改造前后真正拉开差距的是这一段
+=== STAGE-4 受控退出 ===
+STAGE-4> 端口 8217 已释放: True
+STAGE-4> 端口 8218 已释放: True
+PASS> 前后对照 / 直读免发现 / 订阅更新 / 受控退出 全部通过
+---EXIT=0

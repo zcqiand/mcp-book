@@ -1,0 +1,92 @@
+=== ch14-auth-run 实验回执 ===
+实测日: 2026-12-17（首跑+终跑各一次，读数逐项一致；终跑对应盘上最终版 server_auth.py——注释段勘误后重跑）
+命令: cd code/mcp-book && .venv/Scripts/python.exe -X utf8 lab/ch14/server_auth.py > ../../_work/receipts/ch14-auth-run.txt 2>&1
+环境: python 3.10.11 / mcp==2.3.0 / pyjwt 2.15.1(venv 实装,>=2.10.1 满足; 2.10.1 兼容对照=ch14-inspect-2101.txt) / cryptography 51.0.1 / uvicorn 0.54.0 / starlette 1.7.0
+端口: authed=8216 / open=8217（双进程串行，各自受控退出）
+受控声明: 演示数据内存字典 / 仅监听 127.0.0.1 / 无真实库无真实凭据 / 读数不对应双仓任何真实数据——教学演示非攻击教程
+退出码: 0（全部断言通过）
+
+=== STAGE-0 签发方准备：生成 RSA 密钥对（RS256 对照面）===
+STAGE-0> 私钥留在编排进程（签发方），公钥 PEM 经环境变量交 server
+=== STAGE-0 启动无鉴权对照 server（port=8217）===
+=== STAGE-1 无鉴权攻击面基线（受控演示环境，端口 8217）===
+OPEN-LIST> 状态码: 200
+OPEN-LIST> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"cacheScope":"private","resultType":"complete","tools":[{"description":"\u8fd4\u56de\u5168\u90e8\u5b9e\u9a8c\u5ba4\u7684\u6e05\u5355\uff08\u6f14\u793a\u6570\u636e\uff
+OPEN-LIST> 匿名可见工具: ['list_labs', 'get_test_records', 'delete_test_record']
+OPEN-READ> 状态码: 200
+OPEN-READ> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"record_id\": \"REC-001\",\n  \"lab_name\": \"\u68c0\u6d4b\u4e00\u5ba4\",\n  \"sample_code\": \"S-2024-0101\",\n  \"item\": \"\u6df7\u51dd\u
+OPEN-READ> 匿名可读演示记录数: 10
+OPEN-DELETE> 状态码: 200
+OPEN-DELETE> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"status\": \"deleted\",\n  \"record_id\": \"REC-001\",\n  \"removed_item\": \"\u6df7\u51dd\u571f\u6297\u538b\u5f3a\u5ea6\",\n  \"remaining\"
+OPEN-DELETE> 匿名删除结果: {
+  "status": "deleted",
+  "record_id": "REC-001",
+  "removed_item": "混凝土抗压强度",
+  "remaining": 9
+}
+OPEN-REAFTER> 状态码: 200
+OPEN-REAFTER> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"record_id\": \"REC-002\",\n  \"lab_name\": \"\u68c0\u6d4b\u4e00\u5ba4\",\n  \"sample_code\": \"S-2024-0102\",\n  \"item\": \"\u6df7\u51dd\u
+OPEN-REAFTER> 删除后记录数: 9
+STAGE-1> 判读: 无鉴权=3 工具全暴露 / 10 条记录可读 / 危险工具可写——攻击面全开
+STAGE-4> 无鉴权对照 端口 8217 已释放: True
+=== STAGE-0 启动带 token 校验 server（port=8216）===
+=== STAGE-2 token 校验落地（端口 8216）===
+AUTH-ANON> 状态码: 401
+AUTH-ANON> WWW-Authenticate: Bearer error="invalid_token", error_description="Authentication required", resource_metadata="http://127.0.0.1:8216/.well-known/oauth-protected-resource"
+AUTH-ANON> 响应体首 200 字: {"error": "invalid_token", "error_description": "Authentication required"}
+AUTH-EXPIRED> 状态码: 401
+AUTH-EXPIRED> WWW-Authenticate: Bearer error="invalid_token", error_description="Authentication required", resource_metadata="http://127.0.0.1:8216/.well-known/oauth-protected-resource"
+AUTH-EXPIRED> 响应体首 200 字: {"error": "invalid_token", "error_description": "Authentication required"}
+AUTH-TAMPERED> 状态码: 401
+AUTH-TAMPERED> WWW-Authenticate: Bearer error="invalid_token", error_description="Authentication required", resource_metadata="http://127.0.0.1:8216/.well-known/oauth-protected-resource"
+AUTH-TAMPERED> 响应体首 200 字: {"error": "invalid_token", "error_description": "Authentication required"}
+AUTH-WRONG-AUD> 状态码: 401
+AUTH-WRONG-AUD> WWW-Authenticate: Bearer error="invalid_token", error_description="Authentication required", resource_metadata="http://127.0.0.1:8216/.well-known/oauth-protected-resource"
+AUTH-WRONG-AUD> 响应体首 200 字: {"error": "invalid_token", "error_description": "Authentication required"}
+AUTH-ALG-NONE> 状态码: 401
+AUTH-ALG-NONE> WWW-Authenticate: Bearer error="invalid_token", error_description="Authentication required", resource_metadata="http://127.0.0.1:8216/.well-known/oauth-protected-resource"
+AUTH-ALG-NONE> 响应体首 200 字: {"error": "invalid_token", "error_description": "Authentication required"}
+STAGE-2> 坏 token 拒绝读数: [('ANON', 401), ('EXPIRED', 401), ('TAMPERED', 401), ('WRONG-AUD', 401), ('ALG-NONE', 401)]
+AUTH-RS256> 状态码: 200
+AUTH-RS256> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"cacheScope":"private","resultType":"complete","tools":[{"description":"\u8fd4\u56de\u5168\u90e8\u5b9e\u9a8c\u5ba4\u7684\u6e05\u5355\uff08\u6f14\u793a\u6570\u636e\uff
+AUTH-RS256> RS256 合法 token 可见工具: ['list_labs', 'get_test_records', 'delete_test_record']
+STAGE-2> 判读: 匿名与四类坏 token 全 401（WWW-Authenticate 带 resource_metadata）；
+STAGE-2>        HS256/RS256 双算法合法 token 放行——校验面就位
+=== STAGE-3 最小权限对照 ===
+AUTH-NOSCOPE> 状态码: 403
+AUTH-NOSCOPE> WWW-Authenticate: Bearer error="insufficient_scope", error_description="Required scope: records:read", resource_metadata="http://127.0.0.1:8216/.well-known/oauth-protected-resource"
+AUTH-NOSCOPE> 响应体首 200 字: {"error": "insufficient_scope", "error_description": "Required scope: records:read"}
+AUTH-NOSCOPE> 状态码: 403 | WWW-Authenticate: Bearer error="insufficient_scope", error_description="Required scope: records:read", resource_metadata="http://127.0.0.1:8216/.well-known/oauth-protected-resour
+AUTH-NOSCOPE> 判读: 鉴权与授权两分——验签过了，scope 门禁照样拒
+AUTH-VIEWER-LIST> 状态码: 200
+AUTH-VIEWER-LIST> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"cacheScope":"private","resultType":"complete","tools":[{"description":"\u8fd4\u56de\u5168\u90e8\u5b9e\u9a8c\u5ba4\u7684\u6e05\u5355\uff08\u6f14\u793a\u6570\u636e\uff
+AUTH-VIEWER-READ> 状态码: 200
+AUTH-VIEWER-READ> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"record_id\": \"REC-001\",\n  \"lab_name\": \"\u68c0\u6d4b\u4e00\u5ba4\",\n  \"sample_code\": \"S-2024-0101\",\n  \"item\": \"\u6df7\u51dd\u
+AUTH-VIEWER-READ> viewer 可读记录数: 10
+AUTH-VIEWER-DELETE> 状态码: 200
+AUTH-VIEWER-DELETE> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"Error executing tool delete_test_record: {\"error_code\": \"SCOPE_DENIED\", \"message\": \"scope \u4e0d\u8db3\uff1a\u672c\u5de5\u5177\u9700\u8981 
+AUTH-VIEWER-DELETE> isError: True
+AUTH-VIEWER-DELETE> content[0].text: Error executing tool delete_test_record: {"error_code": "SCOPE_DENIED", "message": "scope 不足：本工具需要 records:write，token 实际持有 ['records:read']", "hint": "向签发方申请对应 scope 的新 token"}
+AUTH-VIEWER-DELETE> 判读: 同一张合法 token，读放行、写拒绝——工具层最小权限面
+AUTH-OPERATOR-DELETE> 状态码: 200
+AUTH-OPERATOR-DELETE> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"status\": \"deleted\",\n  \"record_id\": \"REC-001\",\n  \"removed_item\": \"\u6df7\u51dd\u571f\u6297\u538b\u5f3a\u5ea6\",\n  \"remaining\"
+AUTH-OPERATOR-DELETE> 删除结果: {
+  "status": "deleted",
+  "record_id": "REC-001",
+  "removed_item": "混凝土抗压强度",
+  "remaining": 9
+}
+AUTH-OPERATOR-REAFTER> 状态码: 200
+AUTH-OPERATOR-REAFTER> 响应体首 200 字: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"record_id\": \"REC-002\",\n  \"lab_name\": \"\u68c0\u6d4b\u4e00\u5ba4\",\n  \"sample_code\": \"S-2024-0102\",\n  \"item\": \"\u6df7\u51dd\u
+AUTH-OPERATOR-REAFTER> 删除后记录数: 9
+STAGE-3> 判读: 403 路由门禁 + 工具层 scope 核对，攻击面逐项收缩
+=== 攻击面对照表（实测读数汇总）===
+维度                        改造前(8217 无鉴权)    改造后(8216 token 校验)
+匿名可调用工具数            3                      0（401）
+匿名可读演示记录数          10                     0
+危险删除工具匿名可达        是                     否（401）
+坏 token(过期/篡改/错标)    -（无需 token）         4/4 拒绝 401: [('ANON', 401), ('EXPIRED', 401), ('TAMPERED', 401), ('WRONG-AUD', 401), ('ALG-NONE', 401)]
+仅读 scope 可删记录         -（匿名即可删）         否（工具层 SCOPE_DENIED）
+合法 operator 删除          匿名即可               需 records:write（HS256/RS256 均可）
+STAGE-4> token 校验 端口 8216 已释放: True
+PASS> 无鉴权基线 / token 校验落地 / 最小权限对照 / 受控退出 全部通过

@@ -1,0 +1,31 @@
+=== 多租户上下文注入实验（第 25 章实装件）===
+mcp==2.3.0 / spec revision 2026-07-28 / 传输 streamable-http
+vuln server: http://127.0.0.1:8250/mcp  / fixed server: http://127.0.0.1:8251/mcp
+受控环境：内存演示数据 / 仅监听 127.0.0.1 / 令牌与密钥均为内置演示值
+STAGE-0> 演示令牌已签发：tenant_a（demo-client-a）/ tenant_b（demo-client-b），HS256 演示密钥
+=== STAGE-0 启动双 server（vuln=8250 / fixed=8251）===
+STAGE-0> vuln server 端口 8250 就绪
+STAGE-0> fixed server 端口 8251 就绪
+=== STAGE-1 立危：vuln server（工具面自报租户，不读注入上下文）===
+S1> tenant_a 令牌调 naive_list_records(tenant_id=tenant_b) → 返回 2 行： ['TR-B-001', 'TR-B-002']
+PASS> 立危读数成立：参数面自报租户即读他租户行
+=== STAGE-2 堵漏面：fixed server（工具面只读注入上下文）===
+S2> tenant_a 令牌调 list_records() → 返回 2 行： ['TR-A-001', 'TR-A-002']
+S2> whoami() → {'tenant_key': 'tenant_a', 'client_id': 'demo-client-a'}
+S2> tools/list：list_records 输入面 properties = {}
+PASS> 堵漏读数成立：租户身份来自注入上下文，接口面无指名租户入口
+=== STAGE-3 再攻被拒：同一令牌带伪造参数打堵漏面 ===
+S3> list_records(tenant_id=tenant_b) → 分派形态: ok
+S3> 伪造参数下返回行： ['TR-A-001', 'TR-A-002']
+PASS> 再攻被拒：租户指名入口已封死——伪造参数被接口面无视，读数恒为本租户行
+=== STAGE-4 双态分立与逐请求隔离 ===
+S4a> S4a-vuln 无令牌 tools/list → 状态码 401
+S4a> S4a-fixed 无令牌 tools/list → 状态码 401
+S4b> 坏令牌（篡改签名）→ 状态码 401
+S4c> tenant_b 令牌调 list_records() → 返回 2 行： ['TR-B-001', 'TR-B-002']
+S4d> 同一连接三连读 whoami → [('tenant_a', 'demo-client-a'), ('tenant_b', 'demo-client-b'), ('tenant_a', 'demo-client-a')]
+PASS> 双态分立（401 vs 过滤）成立，逐请求隔离三连读无串
+=== STAGE-5 受控退出 ===
+STAGE-5> 端口 8250 已释放: True  / 端口 8251 已释放: True
+PASS> 立危 / 堵漏 / 再攻被拒 / 双态分立+隔离 / 受控退出 全部通过
+退出码：0

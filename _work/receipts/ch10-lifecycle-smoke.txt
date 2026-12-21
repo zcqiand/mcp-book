@@ -1,0 +1,19 @@
+# 注释词面修复后冒烟，2026-12-17
+# 命令: .venv/Scripts/python.exe lab/ch10/lifecycle_demo.py（默认编排形态）
+HTTP Request: POST http://127.0.0.1:8212/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8212/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8212/mcp "HTTP/1.1 200 OK"
+=== STAGE-1 启动：拉起服务形态子进程 ===
+STAGE-1> 子进程 PID=5804，日志=C:\Users\Administrator\AppData\Local\Temp\tmpug_it3xc.log
+STAGE-1> 端口 8212 就绪
+=== STAGE-2 常驻：SDK client 工具面检查 ===
+RESIDENT> tools/list 共 1 个工具
+RESIDENT> tools/call list_labs isError: False
+RESIDENT> structuredContent: {"result": [{"lab_id": "LAB-001", "lab_name": "检测一室", "city": "北京"}, {"lab_id": "LAB-002", "lab_name": "检测二室", "city": "
+=== STAGE-3 受控退出：CTRL_BREAK → 优雅关停 ===
+STAGE-3> 日志含「Application startup complete」: True
+STAGE-3> 日志含「Application shutdown complete」: True
+STAGE-3> 日志含「Finished server process」: True
+STAGE-3> 子进程退出码: 3 （Windows 信号投递实测读数）
+STAGE-3> 端口已释放: True
+PASS> 启动 / 常驻 / 受控退出全循环通过

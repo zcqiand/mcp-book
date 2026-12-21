@@ -1,0 +1,39 @@
+【ch008 报文捕获实测回执 · 主捕获会话】
+实测日 2026-12-17；环境：mcp==2.3.0 / mcp-types==2.3.0 / Python 3.10.11（mcp-book 仓 .venv，仓根 .git 在盘）
+命令（在 mcp-book 仓根执行）：.venv/Scripts/python.exe lab/ch08/capture_tools_call.py
+以下为终端完整输出逐字（stderr 并流收录，本轮无 stderr 内容）：
+---------- 8< ----------
+C->S {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "capture-tools-call", "version": "0.0.0"}}}
+S->C {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"protocolVersion":"2025-11-25","serverInfo":{"name":"lab-stdio","version":""}}}
+C->S {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+S->C {"jsonrpc":"2.0","id":2,"result":{"tools":[{"description":"返回全部实验室的清单（演示数据）。","inputSchema":{"properties":{},"type":"object","title":"list_labsArguments"},"name":"list_labs","outputSchema":{"properties":{"result":{"items":{"additionalProperties":{"type":"string"},"type":"object"},"title":"Result","type":"array"}},"required":["result"],"type":"object","title":"list_labsOutput"}},{"description":"原样回显传入的 payload 字符串（报文观察用）。","inputSchema":{"properties":{"payload":{"title":"Payload","type":"string"}},"required":["payload"],"type":"object","title":"echo_payloadArguments"},"name":"echo_payload","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"echo_payloadOutput"}}]}}
+C->S {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "echo_payload", "arguments": {"payload": "hello-ch008"}}}
+S->C {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"hello-ch008","type":"text"}],"isError":false,"structuredContent":{"result":"hello-ch008"}}}
+C->S {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "list_labs", "arguments": {}}}
+S->C {"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"{\n  \"lab_id\": \"LAB-001\",\n  \"lab_name\": \"检测一室\",\n  \"city\": \"北京\"\n}","type":"text"},{"text":"{\n  \"lab_id\": \"LAB-002\",\n  \"lab_name\": \"检测二室\",\n  \"city\": \"上海\"\n}","type":"text"},{"text":"{\n  \"lab_id\": \"LAB-003\",\n  \"lab_name\": \"环境实验室\",\n  \"city\": \"广州\"\n}","type":"text"}],"isError":false,"structuredContent":{"result":[{"lab_id":"LAB-001","lab_name":"检测一室","city":"北京"},{"lab_id":"LAB-002","lab_name":"检测二室","city":"上海"},{"lab_id":"LAB-003","lab_name":"环境实验室","city":"广州"}]}}}
+C->S {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}}
+S->C {"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"Unknown tool: no_such_tool","type":"text"}],"isError":true}}
+
+STAT> 捕获件 D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\lab\ch08\capture_notes\capture_round_trip.jsonl
+STAT> 共 10 行：C->S 5 行 / S->C 5 行
+STAT> 无 id 的 S->C 行（notification）：0 行
+STAT> 本轮捕获流中未出现 notification 报文
+STAT> echo_payload 回显：content[0].text='hello-ch008' / structuredContent.result='hello-ch008'
+PASS> 捕获完成，exit_code=0
+
+---------- >8 ----------
+
+【附 · 最小序列探针回执】
+探针脚本：_work/scripts/ch08_probe_sequence.py（决定正式捕获脚本请求序列的一次性探针，输出逐字）
+实测日 2026-12-17；同环境。
+---------- 8< ----------
+===== PROBE-A tools/list without initialize =====
+C->S {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+S->C {"jsonrpc":"2.0","id":2,"error":{"code":-32602,"message":"Invalid request parameters","data":""}}
+
+===== PROBE-B initialize then tools/list =====
+C->S {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "capture-probe", "version": "0.0.0"}}}
+S->C {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"protocolVersion":"2025-11-25","serverInfo":{"name":"lab-stdio","version":""}}}
+C->S {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+S->C {"jsonrpc":"2.0","id":2,"result":{"tools":[{"description":"返回全部实验室的清单（演示数据）。","inputSchema":{"properties":{},"type":"object","title":"list_labsArguments"},"name":"list_labs","outputSchema":{"properties":{"result":{"items":{"additionalProperties":{"type":"string"},"type":"object"},"title":"Result","type":"array"}},"required":["result"],"type":"object","title":"list_labsOutput"}},{"description":"原样回显传入的 payload 字符串（报文观察用）。","inputSchema":{"properties":{"payload":{"title":"Payload","type":"string"}},"required":["payload"],"type":"object","title":"echo_payloadArguments"},"name":"echo_payload","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"echo_payloadOutput"}}]}}
+

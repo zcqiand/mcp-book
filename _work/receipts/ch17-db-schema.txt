@@ -1,0 +1,30 @@
+===== ch017 章级验证库 schema 收口 =====
+date: 2026-12-17
+database: lab_ch17_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+schema source: 冻结 tag v0.1.6-20261210 entities.py Base.metadata.create_all（conftest.py 同款配方）
+  __drizzle_migrations: 0 rows
+  contracts: 3 rows
+  inspection_brands: 0 rows
+  inspection_calculation_methods: 0 rows
+  inspection_grades: 0 rows
+  inspection_models: 0 rows
+  inspection_object_parameters: 0 rows
+  inspection_object_report_names: 0 rows
+  inspection_object_standards: 0 rows
+  inspection_objects: 0 rows
+  inspection_param_interface_links: 0 rows
+  inspection_param_interfaces: 0 rows
+  inspection_parameters: 0 rows
+  inspection_report_name_parameters: 0 rows
+  inspection_report_name_standards: 0 rows
+  inspection_report_names: 2 rows
+  inspection_specialties: 1 rows
+  inspection_specialty_objects: 0 rows
+  inspection_specs: 0 rows
+  inspection_standard_parameters: 0 rows
+  inspection_standards: 0 rows
+  inspection_technical_requirements: 0 rows
+  sample_receipts: 4 rows
+  samples: 8 rows
+  test_records: 0 rows
+row total: 18

@@ -1,0 +1,5 @@
+C->S {"jsonrpc": "2.0", "id": 1, "method": "echo", "params": {"message": "hello, mcp"}}
+S->C {"jsonrpc": "2.0", "id": 1, "result": {"message": "hello, mcp"}}
+C->S {"jsonrpc": "2.0", "id": 2, "method": "unknown_tool", "params": {}}
+S->C {"jsonrpc": "2.0", "id": 2, "error": {"code": -32601, "message": "Method not found"}}
+C->S {"jsonrpc": "2.0", "method": "log_event", "params": {"event": "client_done"}}

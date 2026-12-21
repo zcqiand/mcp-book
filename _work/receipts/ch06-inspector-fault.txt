@@ -1,0 +1,53 @@
+MCP Inspector 实测回执：故障件 server_stdio_fault.py（1 工具）
+====================================
+
+命令原文、cwd、测量日、版本与 help 原文见 ch06-inspector-help.txt。
+被测件: lab/ch06/server_stdio_fault.py（echo_payload 未注册的故障件）
+Inspector 实跑版本: 2.13.0（npx 缓存命中，详见 help 回执版本点验节）
+
+------------------------------------
+命令原文:
+  npx --yes @modelcontextprotocol/inspector --cli .venv/Scripts/python.exe lab/ch06/server_stdio_fault.py --method tools/list
+
+输出（2>&1 合并流逐字）:
+{
+  "tools": [
+    {
+      "name": "list_labs",
+      "description": "返回全部实验室的清单（演示数据）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "title": "list_labsArguments"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Result",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "list_labsOutput"
+      }
+    }
+  ]
+}
+
+读数: tools 数=1，仅 list_labs；echo_payload 缺席——与派单预期
+（故障件 1 工具，echo_payload 未注册）一致。
+
+------------------------------------
+汇总:
+  - 本命令 2>&1 合并输出中零「initialize」字面。
+  - 故障件与正件的 tools/list 差异=echo_payload 整条工具（含 inputSchema/
+    outputSchema）缺席，list_labs 条目两件逐字一致。

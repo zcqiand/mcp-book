@@ -1,0 +1,49 @@
+# 回执：ch11-capability-inspect
+# 实测日：2026-12-17
+# 环境：Windows 11 Pro 10.0.22631 / mcp-book 仓 venv python 3.10.11
+# 版本口径：mcp==2.3.0 + mcp_types==2.3.0（version-lock.json 冻结）/ MCP spec revision 2026-07-28
+# 命令：.venv/Scripts/python.exe -I lab/ch11/_work/inspect_capability.py（mcp-book 仓根；探针件为 _work_ 临时件）
+# 说明：正文为该命令一次运行的完整转录；盘点 SDK 2.3.0 capability 声明面——
+#       构造参数 / 默认 handler / get_capabilities 推导 / 信封键名 / 错误码 / 客户端声明开关 / wire 字段别名
+mcp dist version: 2.3.0
+mcp_types dist version: 2.3.0
+
+[1] MCPServer.__init__ 参数面（有无 capability 显式声明位）:
+   ['name', 'title', 'description', 'instructions', 'website_url', 'icons', 'version', 'auth_server_provider', 'token_verifier', 'tools', 'resources', 'extensions', 'debug', 'log_level', 'warn_on_duplicate_resources', 'warn_on_duplicate_tools', 'warn_on_duplicate_prompts', 'dependencies', 'lifespan', 'auth', 'resource_security', 'request_state_security', 'cache_hints', 'subscriptions', 'middleware']
+
+[2] 默认注册的请求 handler（能力清单的推导来源）:
+   ['ping', 'prompts/get', 'prompts/list', 'resources/list', 'resources/read', 'resources/templates/list', 'server/discover', 'subscriptions/listen', 'tools/call', 'tools/list']
+
+[3] get_capabilities 推导逻辑（era-honest 分流）:
+   `subscriptions/listen` streams, so the `listChanged` flags and
+   if protocol_version in MODERN_PROTOCOL_VERSIONS:
+   listen_served = "subscriptions/listen" in self._request_handlers
+   prompts_changed = tools_changed = resources_changed = subscribe = listen_served
+
+[4] MODERN_PROTOCOL_VERSIONS 值:
+   ('2026-07-28',)
+
+[5] 信封键名常量（每条请求携带的能力协商字段）:
+   PROTOCOL_VERSION_META_KEY = io.modelcontextprotocol/protocolVersion
+   CLIENT_INFO_META_KEY = io.modelcontextprotocol/clientInfo
+   CLIENT_CAPABILITIES_META_KEY = io.modelcontextprotocol/clientCapabilities
+
+[6] 缺失客户端能力的错误码:
+   MISSING_REQUIRED_CLIENT_CAPABILITY = -32021
+
+[7] Client 构造参数（客户端能力声明的开关位）:
+   ['read_stream', 'write_stream', 'read_timeout_seconds', 'sampling_callback', 'elicitation_callback', 'list_roots_callback', 'logging_callback', 'message_handler', 'client_info', 'log_level', 'sampling_capabilities', 'extensions', 'result_claims', 'notification_bindings', 'dispatcher']
+
+[8] _build_capabilities 的声明条件（逐行）:
+   if self._sampling_callback is not _default_sampling_callback
+   if self._elicitation_callback is not _default_elicitation_callback
+   if self._list_roots_callback is not _default_list_roots_callback
+
+[9] DiscoverResult wire 字段别名（结构性字段 camelCase 双轨口径）:
+    meta -> wire _meta
+    ttl_ms -> wire ttlMs
+    cache_scope -> wire cacheScope
+    supported_versions -> wire supportedVersions
+    capabilities -> wire capabilities
+    instructions -> wire instructions
+    result_type -> wire resultType

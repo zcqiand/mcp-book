@@ -1,0 +1,40 @@
+# ch06 stdio server 冒烟实测回执
+日期: 2026-12-16
+仓: output/xr-know-027/code/mcp-book (cwd=仓根)
+
+== 命令 1: .venv/Scripts/python.exe --version ==
+Python 3.10.11
+
+== 命令 2: .venv/Scripts/python.exe -m pip show mcp ==
+Name: mcp
+Version: 2.3.0
+Summary: Model Context Protocol SDK
+Home-page: 
+Author: Model Context Protocol a Series of LF Projects, LLC.
+Author-email: 
+License: MIT
+Location: d:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages
+Requires: anyio, httpx2, jsonschema, mcp-types, opentelemetry-api, pydantic, pyjwt, python-multipart, pywin32, sse-starlette, starlette, typing-extensions, typing-inspection, uvicorn
+Required-by: 
+
+== 命令 3: .venv/Scripts/python.exe lab/ch06/smoke_test.py ==
+=== 正件 server_stdio.py ===
+TOOL> list_labs
+TOOL> echo_payload
+COUNT> 2
+=== 故障件 server_stdio_fault.py ===
+TOOL> list_labs
+COUNT> 1
+PASS> 正件 2 条工具，故障件缺 echo_payload 仅剩 1 条，符合预期
+exit_code=0
+
+== 命令 3 复跑确认（确定性对拍）==
+=== 正件 server_stdio.py ===
+TOOL> list_labs
+TOOL> echo_payload
+COUNT> 2
+=== 故障件 server_stdio_fault.py ===
+TOOL> list_labs
+COUNT> 1
+PASS> 正件 2 条工具，故障件缺 echo_payload 仅剩 1 条，符合预期
+exit_code=0

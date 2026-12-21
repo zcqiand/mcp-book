@@ -1,0 +1,40 @@
+===== ch018 实验 A：幂等重放对照（同一登记请求连发 2 次） =====
+date: 2026-12-17
+case repo: lab-management-system-fastapi @ v0.1.6-20261210（冻结快照只读 import）
+database: lab_ch18_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+dep: mcp==2.3.0
+self-clean> 上次残留实验行清除: 0 行（0 = 首跑 / 1 = 重跑清理）
+请求体 A1 = 请求体 A2（逐字相同）: {"record_id": "TR-EXP-A-0001", "sample_id": "S-2026-0103-01", "parameter_code": "PM-CONCRETE-COMPRESS", "standard_code": "ST-GB50081", "requirement": "60t HRB400E 拉伸复检（实验 A 对照构造）", "result": "461 MPa / 615 MPa"}
+行前> test_records 行数 = 3
+A1 第 1 发> 耗时 149.7 ms  响应 state=CREATED id=TR-EXP-A-0001
+行中> test_records 行数 = 4
+   预期 CREATED  实际 CREATED  PASS
+   预期 3 -> 4  实际 3 -> 4  PASS
+A2 第 2 发> 耗时 4.6 ms  响应 state=IDEMPOTENT_REPLAY id=TR-EXP-A-0001
+行后> test_records 行数 = 4
+A2 note> 重复登记已折叠：返回既有记录，未产生新行
+   预期 True  实际 True  PASS
+   预期 IDEMPOTENT_REPLAY  实际 IDEMPOTENT_REPLAY  PASS
+   预期 TR-EXP-A-0001  实际 TR-EXP-A-0001  PASS
+   预期 2026-12-17T05:46:38.985809+00:00  实际 2026-12-17T05:46:38.985809+00:00  PASS
+   预期 4 -> 4  实际 4 -> 4  PASS
+PASS> 实验 A 三组断言全过：重放温柔拒绝 + 记录标识一致 + 行数不变
+
+===== ch018 实验 B：故意失败回滚验证（P001 受控构造） =====
+date: 2026-12-17
+case repo: lab-management-system-fastapi @ v0.1.6-20261210（冻结快照只读 import）
+database: lab_ch18_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+dep: mcp==2.3.0
+受控构造标注: parameter_code=PM-NOT-EXIST 为字典外非法值，仅验证回滚路径，勿复用于生产
+self-clean> 上次残留实验行清除: 0 行（正常应为 0——回滚不该留残骸）
+故意失败请求体: {"record_id": "TR-EXP-B-CONTROLLED-FAIL", "sample_id": "S-2026-0104-01", "parameter_code": "PM-NOT-EXIST", "standard_code": null, "requirement": "受控构造的故意失败请求（实验 B）", "result": "不应落库"}
+行前> test_records 行数 = 4
+B1 故意失败发> 耗时 100.8 ms  is_error=True  负载: {"error_code": "CONSTRAINT_REJECTED", "message": "写入被数据库约束拒绝: IntegrityError", "retryable": false, "hint": "检查 parameter_code/standard_code 是否在检测字典内；record_id 撞车时换新键重试"}
+行后> test_records 行数 = 4
+   预期 True  实际 True  PASS
+   预期 CONSTRAINT_REJECTED  实际 CONSTRAINT_REJECTED  PASS
+   预期 False  实际 False  PASS
+   预期 4 -> 4  实际 4 -> 4  PASS
+   预期 False  实际 False  PASS
+   预期 True  实际 True  PASS
+PASS> 实验 B 三组断言全过：约束拒绝映射 + 回滚零残留 + 可恢复线索

@@ -1,0 +1,52 @@
+MCP Inspector 实测回执：help 原文
+====================================
+
+命令原文:
+  npx --yes @modelcontextprotocol/inspector --help
+
+cwd:
+  D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book
+
+测量日: 2026-12-17
+
+环境实测:
+  node --version  ->  v24.15.0
+  npx --version   ->  11.12.1
+  venv Python: .venv/Scripts/python.exe -> Python 3.10.11
+  pip show mcp    ->  Version: 2.3.0
+
+Inspector 版本点验（三条命令均实测，输出逐字）:
+  1) npx --yes @modelcontextprotocol/inspector --version
+     输出: 2.13.0
+     实跑版本=npx 缓存命中版。缓存实锚:
+     D:\qiand-life\3-resources\8-ego\software\npm-cache\_npx\5a9d879542beca3a\node_modules\@modelcontextprotocol\inspector
+     该处 package.json version 字段实读 = 2.13.0
+  2) npm view @modelcontextprotocol/inspector version
+     输出: 2.19.0
+     （registry 最新发布版。结论: npx 不带版本号时命中本地缓存 2.13.0，
+       并不自动拉 registry 最新 2.19.0——两条读数并存，均为本机实测原文。）
+
+help 原文（npx --yes @modelcontextprotocol/inspector --help 逐字输出）:
+------------------------------------------------------------
+Usage: mcp-inspector [options]
+
+MCP Inspector – run web UI, CLI, or TUI
+
+Options:
+  --web          Run web UI (default)
+  --cli          Run CLI
+  --tui          Run TUI
+  -V, --version  Print the Inspector version
+  -h, --help     display help for command
+
+Mode flags (--web, --cli, --tui) must appear before app options. All following arguments are forwarded unchanged.
+------------------------------------------------------------
+
+其他观察:
+  - 「initialize」字面: 本回执所涉全部命令（--version/--help 及后续 healthy/fault
+    两件各方法）在 2>&1 合并输出中均未出现「initialize」一词，输出为纯 JSON。
+    按 spec 2026-07-28 口径（handshake/session 已移除），实测未见任何 initialize
+    字面残留——无需 P066 转写处理，特此登记。
+  - CLI 用法由 help 逐字确认: 模式旗标（--cli）必须在应用参数之前，其后所有
+    参数原样转发；--method/--tool-name/--tool-arg 为 CLI 模式实测生效的参数
+    （见 ch06-inspector-healthy.txt / ch06-inspector-fault.txt 各命令原文）。

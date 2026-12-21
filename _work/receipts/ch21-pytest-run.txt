@@ -1,0 +1,43 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.7, pytest-9.1.1, pluggy-1.7.0 -- D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\chapters\_work\verify-ch017\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 23 items
+
+lab/ch21/test_tools_query.py::test_list_samples_returns_all_seeded PASSED [  4%]
+lab/ch21/test_tools_query.py::test_list_samples_keyword_matches_code_or_name PASSED [  8%]
+lab/ch21/test_tools_query.py::test_list_samples_pagination_slices_in_sql_order PASSED [ 13%]
+lab/ch21/test_tools_query.py::test_list_samples_filters_by_receipt_id PASSED [ 17%]
+lab/ch21/test_tools_query.py::test_list_samples_other_tenant_is_empty_not_error PASSED [ 21%]
+lab/ch21/test_tools_query.py::test_get_sample_returns_row_with_receipt_join PASSED [ 26%]
+lab/ch21/test_tools_query.py::test_get_sample_unknown_id_is_sample_not_found PASSED [ 30%]
+lab/ch21/test_tools_query.py::test_get_sample_cross_tenant_row_is_miss_not_leak PASSED [ 34%]
+lab/ch21/test_tools_query.py::test_get_sample_blank_id_is_invalid_argument PASSED [ 39%]
+lab/ch21/test_tools_query.py::test_list_samples_page_below_one_is_invalid_argument PASSED [ 43%]
+lab/ch21/test_tools_query.py::test_list_samples_page_size_over_limit_is_invalid_argument PASSED [ 47%]
+lab/ch21/test_tools_query.py::test_get_sample_db_unavailable_is_retryable_error PASSED [ 52%]
+lab/ch21/test_tools_query.py::test_list_samples_db_unavailable_is_retryable_error PASSED [ 56%]
+lab/ch21/test_tools_write.py::test_register_created_then_replay_folds PASSED [ 60%]
+lab/ch21/test_tools_write.py::test_register_same_key_different_payload_is_taken PASSED [ 65%]
+lab/ch21/test_tools_write.py::test_register_constraint_rejected_rolls_back PASSED [ 69%]
+lab/ch21/test_tools_write.py::test_register_blank_required_fields_is_invalid_argument PASSED [ 73%]
+lab/ch21/test_tools_write.py::test_register_hallucinated_verdict_is_invalid_argument PASSED [ 78%]
+lab/ch21/test_tools_write.py::test_verdict_set_then_query_back PASSED    [ 82%]
+lab/ch21/test_tools_write.py::test_verdict_already_set_is_zero_write PASSED [ 86%]
+lab/ch21/test_tools_write.py::test_verdict_conflict_refuses_overwrite PASSED [ 91%]
+lab/ch21/test_tools_write.py::test_verdict_unknown_record_is_not_found PASSED [ 95%]
+lab/ch21/test_tools_write.py::test_verdict_invalid_value_is_invalid_argument PASSED [100%]
+
+============================= 23 passed in 6.45s ==============================
+
+===== ch021 验收结论 =====
+pytest 9.1.1 + pytest-asyncio 1.5.0（planned_introductions ch21 项，2026-12-17 登记后安装）；
+23 用例全绿（查询面 13 + 写入面 10），0 失败 0 跳过；耗时 6.45s；
+库=lab_ch21_verify @ 127.0.0.1:54321 embedded-postgres（共享/生产 PG 零接触）；
+覆盖：查询正例+分页/关键字/委托单过滤、错误三态（SAMPLE_NOT_FOUND/INVALID_ARGUMENT/DB_UNAVAILABLE）、
+登记四态（CREATED/IDEMPOTENT_REPLAY/RECORD_ID_TAKEN/CONSTRAINT_REJECTED）、判定三分流
+（VERDICT_SET/VERDICT_ALREADY_SET/VERDICT_CONFLICT）、判定 miss 与脏值拦截；
+错误负载逐发对拍 ch20 码表 retryable 状态位；写入路径库侧独立行数对照。
+ACCEPTED: ch021 pytest 工具层测试集全绿，回执为 pytest 全量输出逐字。

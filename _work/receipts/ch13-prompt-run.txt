@@ -1,0 +1,37 @@
+# ch13-prompt-run.txt — prompt_templates.py 编排形态完整实验回执
+实测日: 2026-12-17
+复跑申报: 首跑 2026-12-17（ch13 首审前）；同日 E1 判读口径修订（lab stage4 注释改两层形态表述，print/断言读数行未动）后覆盖复跑，本件为复跑产物，读数与首跑逐行一致
+环境: mcp-book 仓 .venv（python 3.10.11）| mcp==2.3.0 | mcp-types==2.3.0 | spec revision 2026-07-28
+命令: cd output/xr-know-027/code/mcp-book && .venv/Scripts/python.exe -X utf8 lab/ch13/prompt_templates.py
+退出码: 0（全部断言通过）
+---
+=== STAGE-0 启动实验 server（port=8219）===
+STAGE-0> 端口 8219 就绪
+=== STAGE-1 模板面清单：list_prompts ===
+P-LIST> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "weekly-prompts", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "prompts": [{"name": "weekly_brief", "description": "生成周报摘要的消息模板。", "arguments": [{"name": "week_id", "required": true}, {"name": "focus", "required": false}]}, {"name": "weekly_review", "description": "多消息模板：user 提问 + assistant 先答框架。", "arguments": [{"name": "week_id", "required": true}]}, {"name": "weekly_embedded", "description": "内嵌 resource 的模板：模板管话术，数据本体以 resource 内容块进入消息。", "arguments": [{"name": "week_id", "required": true}]}], "resultType": "complete"}
+P-LIST> 判读: 必填/可选直接来自函数签名——带默认值即可选，读者零额外声明
+=== STAGE-2 渲染实测：get_prompt 三形态 ===
+P-BRIEF> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "weekly-prompts", "version": ""}}, "description": "生成周报摘要的消息模板。", "messages": [{"role": "user", "content": {"type": "text", "text": "请基于周报 2026-W50 写一段异常分析摘要。"}}], "resultType": "complete"}
+P-BRIEF> 判读: 裸字符串 → 单条 user 消息，参数逐字代入
+P-BRIEF-OPT> messages[0].text: 请基于周报 2026-W51 写一段概况摘要。
+P-BRIEF-OPT> 判读: 可选参数不传 → Python 默认值「概况」生效
+P-REVIEW> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "weekly-prompts", "version": ""}}, "description": "多消息模板：user 提问 + assistant 先答框架。", "messages": [{"role": "user", "content": {"type": "text", "text": "请审阅周报 2026-W50，指出数据异常。"}}, {"role": "assistant", "content": {"type": "text", "text": "我先按样品量、合格率、积压三项逐条核对。"}}], "resultType": "complete"}
+P-REVIEW> 判读: 返回列表逐条成 message，role 可指定——对话式模板一次成段
+P-EMBED> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "weekly-prompts", "version": ""}}, "description": "内嵌 resource 的模板：模板管话术，数据本体以 resource 内容块进入消息。", "messages": [{"role": "user", "content": {"type": "resource", "resource": {"uri": "reports://weekly/2026-W51", "mimeType": "text/plain", "text": "本周收到样品 38 件，完成检测 41 件，合格率 98.1%，积压 4 件。"}}}], "resultType": "complete"}
+P-EMBED> 判读: 模板可内嵌 resource 内容块——话术与数据分离，资源 URI 随消息走
+=== STAGE-3 参数补全：completion/complete ===
+C-PROMPT> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "weekly-prompts", "version": ""}}, "completion": {"values": ["2026-W50", "2026-W51"], "total": 2, "hasMore": false}, "resultType": "complete"}
+C-PROMPT> 判读: prompt 引用补全命中，前缀过滤生效（hasMore=false）
+C-TEMPLATE> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "weekly-prompts", "version": ""}}, "completion": {"values": ["2026-W50", "2026-W51"], "total": 2, "hasMore": false}, "resultType": "complete"}
+C-TEMPLATE> 判读: 同一参数语义在两种引用下补全口径一致——处理器不分家
+C-OTHER> focus 补全 values: []
+C-OTHER> 判读: 补全处理器对不认识的参数返回空值，客户端侧静默降级
+=== STAGE-4 错误面 ===
+P-NOARG> 异常类型: MCPError code: -32603 message: Internal server error
+P-NOARG> 判读: 缺必填参数在 server 侧渲染期被拒，SDK 通用包装为 -32603 内部错误
+P-UNKNOWN> 异常类型: MCPError code: -32603 message: Internal server error
+P-UNKNOWN> 判读: 未知模板名同为 -32603——2.3.0 的 prompt 错误面两类失败同码
+=== STAGE-5 受控退出 ===
+STAGE-5> 端口已释放: True
+PASS> 模板面清单 / 三形态渲染 / 参数补全 / 错误面 / 受控退出 全部通过
+---EXIT=0

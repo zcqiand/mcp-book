@@ -1,0 +1,6 @@
+2026-12-17T16:18:06 | INFO    | lab.ch20 | tool=server_start tenant=- error_code=- elapsed_ms=0.0 result=ok db=postgresql+psycopg2://127.0.0.1:54321/lab_ch20_verify pid=13396
+2026-12-17T16:18:06 | INFO    | lab.ch20 | tool=list_samples tenant=TENANT-001 error_code=- elapsed_ms=231.1 result=ok rows=2 total=2
+2026-12-17T16:18:08 | INFO    | lab.ch20 | tool=server_start tenant=- error_code=- elapsed_ms=0.0 result=ok db=postgresql+psycopg2://127.0.0.1:54321/lab_ch20_drill_missing pid=19172
+2026-12-17T16:18:08 | WARNING | lab.ch20 | tool=db_op tenant=TENANT-001 error_code=DB_UNAVAILABLE elapsed_ms=23.2 result=fail db=postgresql+psycopg2://127.0.0.1:54321/lab_ch20_drill_missing op=连接
+2026-12-17T16:18:09 | INFO    | lab.ch20 | tool=server_start tenant=- error_code=- elapsed_ms=0.0 result=ok db=postgresql+psycopg2://127.0.0.1:54321/lab_ch20_verify pid=20100
+2026-12-17T16:18:09 | INFO    | lab.ch20 | tool=list_samples tenant=TENANT-001 error_code=- elapsed_ms=99.1 result=ok rows=2 total=2

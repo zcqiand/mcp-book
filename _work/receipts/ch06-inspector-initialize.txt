@@ -1,0 +1,51 @@
+MCP Inspector 实测回执：initialize 方法（补实测）
+====================================
+
+命令原文:
+  npx --yes @modelcontextprotocol/inspector --cli .venv/Scripts/python.exe lab/ch06/server_stdio.py --method initialize
+
+cwd:
+  D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book
+
+测量日: 2026-12-17
+
+Inspector 实跑版本: 2.13.0（npx 缓存命中，详见 ch06-inspector-help.txt 版本点验节）
+
+被测件: lab/ch06/server_stdio.py（与 ch06-inspector-healthy.txt 同一正件）
+
+命令形态说明:
+  --method initialize 按派单原样实跑即通，无需额外参数，方法名无需调整
+  （exit 0，输出为纯 JSON）。此为与前两份回执（healthy/fault）互补的
+  initialize 单方法补实测件。
+
+输出（2>&1 合并流逐字）:
+{
+  "serverInfo": {
+    "name": "lab-stdio",
+    "version": ""
+  },
+  "protocolVersion": "2025-11-25",
+  "capabilities": {
+    "prompts": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "tools": {
+      "listChanged": false
+    }
+  }
+}
+
+读数:
+  - exit code = 0。
+  - serverInfo.name = "lab-stdio"，与正件登记名一致；serverInfo.version 为空串。
+  - protocolVersion = "2025-11-25"。
+  - capabilities 三组: prompts(listChanged=false)、
+    resources(subscribe=false, listChanged=false)、tools(listChanged=false)。
+  - 注意: 本输出与 help 回执「initialize 字面未现」观察并存不悖——那次观察指
+    tools/list 等方法响应中不含 initialize 字面；本次为显式 --method initialize
+    调用，其响应即握手结果本体（无 initialize 字样亦属正常，字段为
+    protocolVersion/serverInfo/capabilities 三段）。

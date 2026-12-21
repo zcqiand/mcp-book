@@ -1,0 +1,38 @@
+TOOLS> list_labs, get_test_records
+RECORDS> {
+  "lab_id": "LAB-001",
+  "lab_name": "检测一室",
+  "city": "北京"
+}
+{
+  "lab_id": "LAB-002",
+  "lab_name": "检测二室",
+  "city": "上海"
+}
+{
+  "lab_id": "LAB-003",
+  "lab_name": "环境实验室",
+  "city": "广州"
+}
+RECORDS> {
+  "record_id": "REC-001",
+  "lab_name": "检测一室",
+  "sample_code": "S-2024-0101",
+  "item": "混凝土抗压强度",
+  "conclusion": "合格"
+}
+{
+  "record_id": "REC-002",
+  "lab_name": "检测一室",
+  "sample_code": "S-2024-0102",
+  "item": "混凝土抗压强度",
+  "conclusion": "不合格"
+}
+{
+  "record_id": "REC-003",
+  "lab_name": "检测一室",
+  "sample_code": "S-2024-0103",
+  "item": "钢筋屈服强度",
+  "conclusion": "合格"
+}
+ERROR> Error executing tool get_test_records

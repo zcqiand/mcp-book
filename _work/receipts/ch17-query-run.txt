@@ -1,0 +1,33 @@
+===== ch017 查询 tools 实测回执 =====
+date: 2026-12-17
+case repo: lab-management-system-fastapi @ v0.1.6-20261210（冻结快照只读 import）
+database: lab_ch17_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+python: 3.11.7
+dep: mcp==2.3.0
+dep: mcp-types==2.3.0
+dep: sqlalchemy==2.1.1
+dep: psycopg2-binary==2.9.13
+=== server 1: DATABASE_URL -> lab_ch17_verify ===
+TOOLS> 工具面: list_samples, get_sample（预期 2 条：list_samples/get_sample，E103/E105/E106 写面不进）
+CALL-1> tools/call list_samples args={}
+CALL-1> 耗时 246.2 ms  结果 OK items=8 total=8
+CALL-2> tools/call list_samples args={"keyword": "钢筋"}
+CALL-2> 耗时 7.8 ms  结果 OK items=2 total=2
+CALL-3> tools/call list_samples args={"page": 2, "page_size": 3}
+CALL-3> 耗时 3.4 ms  结果 OK items=3 total=8
+CALL-4> tools/call list_samples args={"receipt_id": "HR-2026-0103"}
+CALL-4> 耗时 4.2 ms  结果 OK items=2 total=2
+CALL-5> tools/call get_sample args={"sample_id": "S-2026-0104-01"}
+CALL-5> 耗时 7.5 ms  结果 OK keys=15
+CALL-5> 详情摘要: {"commission_code": "WT-2026-0104", "flow_status": "receiving", "category_code": "RN-01", "commission_date": "2026-12-10"}
+CALL-6> tools/call get_sample args={"sample_id": "S-9999-9999"}
+CALL-6> 耗时 2.7 ms  结果 ERROR SAMPLE_NOT_FOUND retryable=False
+CALL-6> 负载: {"error_code": "SAMPLE_NOT_FOUND", "message": "样品不存在: S-9999-9999", "retryable": false, "hint": "先用 list_samples 按关键字定位有效编号"}
+CALL-7> tools/call list_samples args={"page": 0}
+CALL-7> 耗时 1.6 ms  结果 ERROR INVALID_ARGUMENT retryable=False
+CALL-7> 负载: {"error_code": "INVALID_ARGUMENT", "message": "page 必须 >= 1，收到 0", "retryable": false, "hint": "页码从 1 起"}
+=== server 2: DATABASE_URL -> lab_ch17_nonexistent（库不存在） ===
+CALL-8> tools/call list_samples args={}
+CALL-8> 耗时 25.4 ms  结果 ERROR DB_UNAVAILABLE retryable=True
+CALL-8> 负载: {"error_code": "DB_UNAVAILABLE", "message": "数据库连接失败: OperationalError: (psycopg2.OperationalError) connection to server at \"127.0.0.1\", port 54321 failed: FATAL:  database \"lab_ch17_nonexistent\" does not exist\n\n(Background on this error at: https://sqlalche.me/e/21/e3q8)", "retryable": true, "hint": "检查 DATABASE_URL 与数据库可达性后重试"}
+PASS> 三条错误路径 + 五发正常读全部符合预期

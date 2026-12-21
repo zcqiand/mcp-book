@@ -1,0 +1,74 @@
+# ch09 依赖与 run() API 实锚回执（2026-12-17，mcp-book .venv 实测）
+# 环境：Windows 11，venv Python 3.10.11（mcp SDK 要求 >=3.10，满足；
+#        version-lock.json python pinned=3.11 为双仓口径，mcp-book venv 实装 3.10.11 如实记录）
+
+===== python -m pip show mcp sse-starlette uvicorn starlette（节选） =====
+Name: mcp
+Version: 2.3.0
+Requires: anyio, httpx2, jsonschema, mcp-types, opentelemetry-api, pydantic, pyjwt, python-multipart, pywin32, sse-starlette, starlette, typing-extensions, typing-inspection, uvicorn
+Required-by:
+---
+Name: sse-starlette
+Version: 3.5.1
+Requires: anyio, starlette
+Required-by: mcp
+---
+Name: uvicorn
+Version: 0.54.0
+Requires: click, h11, typing-extensions
+Required-by: mcp
+---
+Name: starlette
+Version: 1.7.0
+
+===== inspect MCPServer.run 签名 =====
+(self, transport: Literal['stdio', 'sse', 'streamable-http'] = 'stdio', **kwargs: Any) -> None
+
+===== inspect MCPServer.run 源码分派段 =====
+TRANSPORTS = Literal["stdio", "sse", "streamable-http"]
+if transport not in TRANSPORTS.__args__:
+    raise ValueError(f"Unknown transport: {transport}")
+match transport:
+    case "stdio":
+        anyio.run(self.run_stdio_async)
+    case "sse":
+        anyio.run(lambda: self.run_sse_async(**kwargs))
+    case "streamable-http":
+        anyio.run(lambda: self.run_streamable_http_async(**kwargs))
+
+===== inspect MCPServer.run_streamable_http_async 签名 =====
+(self, *, host: str = '127.0.0.1', port: int = 8000, streamable_http_path: str = '/mcp',
+ json_response: bool = False, stateless_http: bool = False, event_store: EventStore | None = None,
+ retry_interval: int | None = None, max_request_body_size: int = 4194304,
+ session_idle_timeout: float | None = 1800, max_sessions: int | None = 10000,
+ transport_security: TransportSecuritySettings | None = None) -> None
+
+===== mcp/server/streamable_http.py SSE 实锚 =====
+第 39 行：from sse_starlette import EventSourceResponse
+第 59 行：CONTENT_TYPE_SSE = "text/event-stream"
+第 694/809/1001 行：EventSourceResponse(...) 三处构造
+
+===== mcp/server/_streamable_http_modern.py modern 路由实锚（spec 2026-07-28）=====
+模块 docstring（第 1-19 行，逐字节选）：
+"A 2026-07-28 request is a self-contained POST: no `initialize` handshake, no
+`Mcp-Session-Id`, one JSON-RPC request in, one JSON-RPC response out. ...
+SSE mode runs the handler as a sibling task and defers committing to
+`text/event-stream` until the handler emits a notification or
+`_SSE_PING_INTERVAL` elapses, whichever comes first..."
+第 146 行：_SSE_PING_INTERVAL: float = 15.0
+第 405-406 行：Accept 头校验——not has_json or (not json_response and not has_sse) → 406
+subscriptions/listen 例外：响应是通知流，never JSON（两处 carve-out 实锚）
+
+===== mcp/shared/inbound.py 校验阶梯实锚 =====
+第 61 行：MCP_PROTOCOL_VERSION_HEADER: Final = "mcp-protocol-version"
+第 63 行：MCP_METHOD_HEADER: Final = "mcp-method"
+modern 校验阶梯（第 390-430 行 docstring 逐字节选）：
+1. params._meta 须为 mapping 且携带 io.modelcontextprotocol/protocolVersion
+   与 io.modelcontextprotocol/clientCapabilities 两个信封键 → 缺则 -32602
+2. MCP-Protocol-Version 头须等于信封内版本、Mcp-Method 头须等于 body.method
+   （NAME_BEARING_METHODS 还须 Mcp-Name 对应）→ 不符则 -32020（HEADER_MISMATCH）
+3. 信封内 protocolVersion 须在 supported_modern_versions 内
+
+===== 客户端实锚 =====
+mcp/client/client.py 第 291 行 docstring：URL 字符串 → streamable_http_client 传输
+（Client("http://127.0.0.1:8210/mcp") 即按 Streamable HTTP 连入，无须手工握手）

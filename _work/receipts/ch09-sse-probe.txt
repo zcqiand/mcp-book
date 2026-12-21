@@ -1,0 +1,15 @@
+PORT> 127.0.0.1:8211 就绪
+SSE-PROBE> 发出请求至响应头到达耗时: 15.1s
+SSE-PROBE> 状态码: 200
+SSE-PROBE> Content-Type: text/event-stream
+SSE-PROBE> 响应体首 3 块:
+SSE-PROBE> chunk[0]:
+: ping
+
+
+SSE-PROBE> chunk[1]:
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"slow-done-18s","type":"text"}],"isError":false,"resultType":"complete","structuredContent":{"result":"slow-done-18s"},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"sse-slow-probe","version":""}}}}
+
+
+PASS> 慢工具 SSE 探针完成

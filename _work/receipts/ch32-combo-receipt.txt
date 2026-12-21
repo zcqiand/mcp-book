@@ -1,0 +1,32 @@
+=== ch32 多 server 组合实测回执（combo_client）===
+实测时间: 2026-12-21T16:12:05
+实测环境: python 3.10.11 / mcp==2.3.0 / spec 2026-07-28 / httpx2==2.14.0 / uvicorn==0.54.0 / OS=Windows 11 Pro 10.0.22631 / 零容器 / 零新增依赖
+客户端: lab/ch32/combo_client.py（单进程双连接，构式沿 ch26 编排形态+ch31 bench）
+
+端口实测: 8320 空闲 → identity fixed 用 8320
+端口实测: 8321 空闲 → tools_ops_health 用 8321
+
+=== STAGE-1 拉起两 server ===
+launch> identity-fixed: pid=3416 script=identity_query_server.py args=--serve --mode fixed --port 8320
+launch> tools-ops-health: pid=13948 script=tools_ops_health.py args=--serve --port 8321
+ready> identity fixed 端口 8320 就绪: True
+ready> tools_ops_health 端口 8321 就绪: True
+
+=== STAGE-2 双连接建立（tools/list 自举）===
+conn-A(identity fixed)> HTTP 200 耗时=78.9ms tools=['query_users', 'query_applications', 'query_tokens', 'whoami']
+conn-B(tools_ops_health)> HTTP 200 耗时=18.0ms tools=['get_check_catalog', 'run_health_check', 'inject_fault']
+
+=== STAGE-3 双工具调用 ===
+conn-A> tools/call query_users arguments={} 耗时=60.8ms HTTP=200
+conn-A> 原样返回: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"id\": \"SU-A-001\",\n  \"username\": \"alice_a\",\n  \"email\": \"alice@tenant-a.demo\",\n  \"mobile\": \"13800000001\",\n  \"status\": 1,\n  \"failed_attempts\": 0\n}","type":"text"},{"text":"{\n  \"id\": \"SU-A-002\",\n  \"username\": \"bob_a\",\n  \"email\": \"bob@tenant-a.demo\",\n  \"mobile\": \"13800000002\",\n  \"status\": 1,\n  \"failed_attempts\": 2\n}","type":"text"}],"isError":false,"resultType":"complete","structuredContent":{"result":[{"id":"SU-A-001","username":"alice_a","email":"alice@tenant-a.demo","mobile":"13800000001","status":1,"failed_attempts":0},{"id":"SU-A-002","username":"bob_a","email":"bob@tenant-a.demo","mobile":"13800000002","status":1,"failed_attempts":2}]},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"lab-identity-query","version":""}}}}
+conn-B> tools/call run_health_check arguments={} 耗时=14.4ms HTTP=200
+conn-B> 原样返回: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"{\n  \"overall\": \"ok\",\n  \"graded\": {\n    \"ok\": 5,\n    \"warn\": 0,\n    \"fail\": 0\n  },\n  \"items\": [\n    {\n      \"item\": \"members_ledger\",\n      \"status\": \"ok\",\n      \"detail\": \"\u6210\u5458\u53f0\u8d26\u53ef\u8bfb tenant_a=2 tenant_b=1\",\n      \"anchor\": \"saas impl/members_impl.py\uff08\u6f14\u793a\u9762 lab \u5185\u5b58\u5b57\u5178\uff09\"\n    },\n    {\n      \"item\": \"users_ledger\",\n      \"status\": \"ok\",\n      \"detail\": \"\u7528\u6237\u53f0\u8d26 3 \u6761\uff08tenant_a=2 tenant_b=1\uff09\u72b6\u6001\u53d6\u503c\u5408\u6cd5\",\n      \"anchor\": \"saas impl/assemble.py user_status_from_db\uff08\u6f14\u793a\u9762 lab \u5185\u5b58\u5b57\u5178\uff09\"\n    },\n    {\n      \"item\": \"audit_ledger\",\n      \"status\": \"ok\",\n      \"detail\": \"\u53f0\u8d26 3 \u6761\uff0cseq 1-3 \u8fde\u7eed\",\n      \"anchor\": \"ch27 \u5b9a\u4e49\u4f4d\uff08\u6f14\u793a\u9762 lab \u5185\u5b58\u5217\u8868\uff09\"\n    },\n    {\n      \"item\": \"token_issuer\",\n      \"status\": \"ok\",\n      \"detail\": \"HS256 \u7b7e\u53d1/\u6821\u9a8c\u56de\u8def round-trip \u901a\u8fc7\",\n      \"anchor\": \"saas impl/security.py require_bearer\uff08\u6f14\u793a\u9762 lab HS256\uff09\"\n    },\n    {\n      \"item\": \"projection_gate\",\n      \"status\": \"ok\",\n      \"detail\": \"\u767d\u540d\u5355 4 \u5b57\u6bb5\u96f6\u654f\u611f\u6df7\u5165\",\n      \"anchor\": \"\u7b2c 26 \u7ae0\u5b9a\u4e49\u4f4d\uff08\u968f\u4e66\u4ed3 lab/ch26 identity_query_server.py \u6295\u5f71\u9762\uff0c\u6f14\u793a\u9762 lab \u5185\u5b58\u5217\u8868\uff09\"\n    }\n  ],\n  \"actor\": \"member-ops-a\"\n}","type":"text"}],"isError":false,"resultType":"complete","structuredContent":{"overall":"ok","graded":{"ok":5,"warn":0,"fail":0},"items":[{"item":"members_ledger","status":"ok","detail":"\u6210\u5458\u53f0\u8d26\u53ef\u8bfb tenant_a=2 tenant_b=1","anchor":"saas impl/members_impl.py\uff08\u6f14\u793a\u9762 lab \u5185\u5b58\u5b57\u5178\uff09"},{"item":"users_ledger","status":"ok","detail":"\u7528\u6237\u53f0\u8d26 3 \u6761\uff08tenant_a=2 tenant_b=1\uff09\u72b6\u6001\u53d6\u503c\u5408\u6cd5","anchor":"saas impl/assemble.py user_status_from_db\uff08\u6f14\u793a\u9762 lab \u5185\u5b58\u5b57\u5178\uff09"},{"item":"audit_ledger","status":"ok","detail":"\u53f0\u8d26 3 \u6761\uff0cseq 1-3 \u8fde\u7eed","anchor":"ch27 \u5b9a\u4e49\u4f4d\uff08\u6f14\u793a\u9762 lab \u5185\u5b58\u5217\u8868\uff09"},{"item":"token_issuer","status":"ok","detail":"HS256 \u7b7e\u53d1/\u6821\u9a8c\u56de\u8def round-trip \u901a\u8fc7","anchor":"saas impl/security.py require_bearer\uff08\u6f14\u793a\u9762 lab HS256\uff09"},{"item":"projection_gate","status":"ok","detail":"\u767d\u540d\u5355 4 \u5b57\u6bb5\u96f6\u654f\u611f\u6df7\u5165","anchor":"\u7b2c 26 \u7ae0\u5b9a\u4e49\u4f4d\uff08\u968f\u4e66\u4ed3 lab/ch26 identity_query_server.py \u6295\u5f71\u9762\uff0c\u6f14\u793a\u9762 lab \u5185\u5b58\u5217\u8868\uff09"}],"actor":"member-ops-a"},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"lab-ops-health","version":""}}}}
+
+=== STAGE-4 受控退出与双端口释放 ===
+exit> identity-fixed 退出码=3 端口 8320 已释放: True
+exit> tools-ops-health 退出码=3 端口 8321 已释放: True
+
+总运行时长: 11.63s（自 STAGE-0 起）
+退出码: 0
+
+【实测口径】读数全部为本机 venv 实跑实测（combo_client 单进程双连接），禁预估；被组合两 server 为子进程原样拉起盘上实码（零拷贝零改动）。

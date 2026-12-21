@@ -1,0 +1,57 @@
+===== ch018 写入 tools 实测回执 =====
+date: 2026-12-17
+case repo: lab-management-system-fastapi @ v0.1.6-20261210（冻结快照只读 import）
+database: lab_ch18_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+python: 3.11.7
+dep: mcp==2.3.0
+dep: sqlalchemy==2.1.1
+dep: psycopg2-binary==2.9.13
+tools face: register_test_record(E116)/set_record_verdict(E120)，幂等键=record_id
+TOOLS> 预期 ['register_test_record', 'set_record_verdict']  实际 ['register_test_record', 'set_record_verdict']  PASS
+RUN-1> tools/call register_test_record args={"record_id": "TR-2026-1217-0001", "sample_id": "S-2026-0104-01", "parameter_code": "PM-CONCRETE-COMPRESS", "standard_code": "ST-GB50081", "requirement": "28d 抗压强度 ≥ 25.0 MPa（C25）", "result": "27.8 MPa"}
+RUN-1> 耗时 150.4 ms  结果 OK state=CREATED id=TR-2026-1217-0001
+RUN-1> 库内行数对照: 2 -> 3
+RUN-1> 预期 CREATED  实际 CREATED  PASS
+RUN-1> 预期 2 -> 3  实际 2 -> 3  PASS
+RUN-1> 记录体: {"id": "TR-2026-1217-0001", "sample_id": "S-2026-0104-01", "parameter_code": "PM-CONCRETE-COMPRESS", "standard_code": "ST-GB50081", "requirement_code": null, "requirement": "28d 抗压强度 ≥ 25.0 MPa（C25）", "result": "27.8 MPa", "verdict": null, "created_at": "2026-12-17T05:46:31.266078+00:00", "updated_at": "2026-12-17T05:46:31.266078+00:00"}
+RUN-2> tools/call register_test_record args={"record_id": "TR-2026-1217-0001", "sample_id": "S-2026-0104-01", "parameter_code": "PM-CONCRETE-COMPRESS", "standard_code": "ST-GB50081", "requirement": "28d 抗压强度 ≥ 25.0 MPa（C25）", "result": "27.8 MPa"}
+RUN-2> 耗时 4.4 ms  结果 OK state=IDEMPOTENT_REPLAY id=TR-2026-1217-0001
+RUN-2> 库内行数对照: 3 -> 3
+RUN-2> 预期 IDEMPOTENT_REPLAY  实际 IDEMPOTENT_REPLAY  PASS
+RUN-2> 预期 TR-2026-1217-0001  实际 TR-2026-1217-0001  PASS
+RUN-2> 预期 3 -> 3  实际 3 -> 3  PASS
+RUN-2> note: 重复登记已折叠：返回既有记录，未产生新行
+RUN-3> tools/call set_record_verdict args={"record_id": "TR-SEED-0002", "verdict": "pass"}
+RUN-3> 耗时 50.3 ms  结果 OK state=VERDICT_SET id=TR-SEED-0002
+RUN-3> 库内行数对照: 3 -> 3
+RUN-3> 预期 VERDICT_SET  实际 VERDICT_SET  PASS
+RUN-3> 预期 pass  实际 pass  PASS
+RUN-4> tools/call set_record_verdict args={"record_id": "TR-SEED-0001", "verdict": "pass"}
+RUN-4> 耗时 3.1 ms  结果 OK state=VERDICT_ALREADY_SET id=TR-SEED-0001
+RUN-4> 预期 VERDICT_ALREADY_SET  实际 VERDICT_ALREADY_SET  PASS
+RUN-4> 预期 pass  实际 pass  PASS
+RUN-4> note: 判定值与既有判定一致，幂等通过，未更新任何字段
+RUN-5> tools/call set_record_verdict args={"record_id": "TR-SEED-0001", "verdict": "fail"}
+RUN-5> 耗时 2.8 ms  结果 ERROR VERDICT_CONFLICT retryable=False
+RUN-5> 负载: {"error_code": "VERDICT_CONFLICT", "message": "记录 TR-SEED-0001 已判定为 pass，与请求判定 fail 冲突", "retryable": false, "hint": "判定一经成立不允许覆盖改判；如需变更请走人工改判流程后重录", "current_verdict": "pass"}
+RUN-5> 预期 VERDICT_CONFLICT  实际 VERDICT_CONFLICT  PASS
+RUN-5> 预期 False  实际 False  PASS
+RUN-5> 预期 pass  实际 pass  PASS
+RUN-6> tools/call register_test_record args={"record_id": "TR-2026-1217-DEAD", "sample_id": "S-2026-0104-01", "parameter_code": "PM-NOT-EXIST", "requirement": "受控构造的故意失败请求", "result": "不应落库"}
+RUN-6> 耗时 53.3 ms  结果 ERROR CONSTRAINT_REJECTED retryable=False
+RUN-6> 库内行数对照: 3 -> 3
+RUN-6> 负载: {"error_code": "CONSTRAINT_REJECTED", "message": "写入被数据库约束拒绝: IntegrityError", "retryable": false, "hint": "检查 parameter_code/standard_code 是否在检测字典内；record_id 撞车时换新键重试"}
+RUN-6> 预期 CONSTRAINT_REJECTED  实际 CONSTRAINT_REJECTED  PASS
+RUN-6> 预期 3 -> 3  实际 3 -> 3  PASS
+RUN-6> 预期 False  实际 False  PASS
+RUN-7> tools/call set_record_verdict args={"record_id": "TR-SEED-0002", "verdict": "excellent"}
+RUN-7> 耗时 2.0 ms  结果 ERROR INVALID_ARGUMENT retryable=False
+RUN-7> 负载: {"error_code": "INVALID_ARGUMENT", "message": "verdict 取值非法: 'excellent'", "retryable": false, "hint": "判定值只认 pass/fail（家族码表 ReceiptResult）"}
+RUN-7> 预期 INVALID_ARGUMENT  实际 INVALID_ARGUMENT  PASS
+RUN-7> 预期 pass  实际 pass  PASS
+RUN-8> tools/call set_record_verdict args={"record_id": "TR-9999", "verdict": "pass"}
+RUN-8> 耗时 2.9 ms  结果 ERROR VERDICT_RECORD_NOT_FOUND retryable=False
+RUN-8> 负载: {"error_code": "VERDICT_RECORD_NOT_FOUND", "message": "检测记录不存在: TR-9999", "retryable": false, "hint": "先用第 17 章查询工具确认记录主键（登记工具返回的 record.id）"}
+RUN-8> 预期 VERDICT_RECORD_NOT_FOUND  实际 VERDICT_RECORD_NOT_FOUND  PASS
+RUN-8> 预期 False  实际 False  PASS
+PASS> 八发写域调用全部符合预期（登记 1 + 幂等对照 1 + 流转 3 + 回滚 1 + 拒绝 2）

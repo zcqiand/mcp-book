@@ -1,0 +1,56 @@
+=== 1 环境与版本（version-lock 冻结口径核对）===
+python: 3.10.11
+mcp: 2.3.0 (冻结口径 ==2.3.0)
+pyjwt: 2.10.1 (mcp SDK 约束 pyjwt[crypto]>=2.10.1；双仓基线 ==2.10.1)
+cryptography: 51.0.1 (pyjwt[crypto] 的 extra 实装)
+mcp-types: 2.3.0
+
+=== 2 SDK 鉴权接缝实装面 ===
+MCPServer.__init__ 鉴权相关参数:
+  token_verifier = None | 类型: TokenVerifier | None
+  auth = None | 类型: AuthSettings | None
+
+TokenVerifier 协议（mcp/server/auth/provider.py:124 实锚）:
+   class TokenVerifier(Protocol):
+  verify_token 签名: (self, token: str) -> mcp.server.auth.provider.AccessToken | None
+  语义: 返回 AccessToken=放行并携带主体/scope; 返回 None=拒绝
+
+AccessToken 字段（验签成功后 server 侧持有的主体信息）:
+   ['token', 'client_id', 'scopes', 'expires_at', 'resource', 'subject', 'claims']
+  构造读数: demo-client ['records:read'] | scopes/list 类型: list
+
+AuthSettings 字段:
+   ['issuer_url', 'service_documentation_url', 'client_registration_options', 'revocation_options', 'required_scopes', 'identity_assertion_enabled', 'resource_server_url', 'validate_token_resource']
+  required_scopes 语义=路由级门禁(RequireAuthMiddleware 逐 scope 核对, 缺则 403 insufficient_scope)
+
+run() 装配点（mcpserver/server.py 装配段实锚）:
+  L1199: backend=BearerAuthBackend(
+  L1208: Middleware(AuthContextMiddleware),
+  配对校验（__init__）: auth 与 token_verifier 必须同给或同缺，单给其一 ValueError
+
+get_access_token 落点: \.venv\lib\site-packages\mcp\server\auth\middleware\auth_context.py
+  语义: 工具 handler 内可取本请求验签后的 AccessToken（AuthContextMiddleware 写 contextvar）
+
+=== 3 PyJWT 实测面（HS256/RS256）===
+HS256 encode/decode 往返:
+  decode keys: ['aud', 'exp', 'iat', 'iss', 'jti', 'scope', 'sub']
+  scope 空格分隔(OAuth 口径): ['records:read']
+HS256 拒绝面（每项异常类型，全部 InvalidTokenError 族）:
+  过期: ExpiredSignatureError
+  篡改(改 sub/scope 不重签): InvalidSignatureError
+  错 aud: InvalidAudienceError
+  错 iss: InvalidIssuerError
+  alg=none: InvalidAlgorithmError
+
+RS256（cryptography extra 实装面）:
+  RS256 往返: sub = rs-probe | 私钥签/公钥验, server 侧只持公钥
+  跨族密钥误验: InvalidKeyError - Could not parse the provided public key.
+  get_unverified_header alg 白名单前置读法: RS256
+
+=== 4 结论（供 server_auth.py 选型）===
+R1 路线=SDK 原生: MCPServer(auth=AuthSettings(...), token_verifier=JwtTokenVerifier)——
+   BearerAuthBackend 在进入协议处理前调 verify_token, None 即 401;
+   required_scopes 路由级 403; 工具级 scope 用 get_access_token() 自查
+R2 PyJWT: decode(algorithms=[白名单], audience=, issuer=) 一把拒绝过期/篡改/错标/混淆
+R3 双算法: HS256 对称(演示快) + RS256 非对称(签发方持私钥, server 只持公钥)
+R4 密钥纪律: HS256 密钥 >=32 字节(RFC 7518 §3.2, PyJWT 实发告警)

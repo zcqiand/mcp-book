@@ -1,0 +1,48 @@
+=== ch31 工具层压测回执（bench）===
+实测时间: 2026-12-21T15:32:18 ~ 2026-12-21T15:32:23
+实测环境: mcp-book 仓根 .venv python 3.10.11 / mcp==2.3.0 / spec 2026-07-28 / OS=Windows 11 Pro 10.0.22631 / 零容器 / 零新增依赖（httpx 经 httpx2==2.14.0 在册，ch28 先例）
+
+【压测对象】
+路径: output/xr-know-027/code/mcp-book/lab/ch28/tools_ops_health.py（serve 形态）
+选择理由: 随书仓工具层承载形态至 ch28 达最新完整态——MCPServer(mcp==2.3.0) + Streamable HTTP
+  (streamable_http_app) + 租户注入中间件（验签/压栈/复位纯 ASGI）+ Starlette Mount + /health
+  探针 + ops 工具面三件。ch29 仅部署形态（容器化，本机无 Docker 不入口径），ch30 为双仓静态
+  走查（零 server），工具层实码本体未再演进。压测经 lab/ch31/bench/bench_target.py import
+  原样装配（零拷贝零改动，ch28 文件只读），打到的是盘上那份 ch28 实码。
+URL: http://127.0.0.1:8310/mcp（端口 8310，主 8310/备 8311，避开在册段 8250-8291）
+
+【逐档读数表 · L2 主档 tools/call run_health_check】（正式读数区，本机 venv 实测）
+并发   请求  成功  异常  Q50       P95        max        吞吐         墙钟
+c= 1  n=200  ok=200  err=0  Q50=2.45ms  P95=2.7ms  max=3.47ms  吞吐=395.1req/s  墙钟=0.51s
+c= 4  n=200  ok=200  err=0  Q50=6.44ms  P95=9.3ms  max=30.03ms  吞吐=560.0req/s  墙钟=0.36s
+c= 8  n=200  ok=200  err=0  Q50=13.45ms  P95=17.27ms  max=20.3ms  吞吐=582.5req/s  墙钟=0.34s
+c=16  n=200  ok=200  err=0  Q50=25.44ms  P95=33.59ms  max=46.06ms  吞吐=603.3req/s  墙钟=0.33s
+
+【分层对照 · 瓶颈定位】（正式读数区）
+L0 /health（uvicorn+starlette 本底，不入 MCP）:
+  c= 1  n=200  ok=200  err=0  Q50=1.19ms  P95=1.38ms  max=2.14ms  吞吐=812.1req/s  墙钟=0.25s
+  c= 8  n=200  ok=200  err=0  Q50=6.91ms  P95=7.42ms  max=7.65ms  吞吐=1138.8req/s  墙钟=0.18s
+L1 tools/list（+注入中间件验签+JSON-RPC 会话处理，零工具函数）:
+  c= 1  n=100  ok=100  err=0  Q50=2.09ms  P95=2.33ms  max=2.51ms  吞吐=461.0req/s  墙钟=0.22s
+  c= 8  n=100  ok=100  err=0  Q50=9.24ms  P95=11.11ms  max=12.2ms  吞吐=819.9req/s  墙钟=0.12s
+L2 tools/call（+工具函数本体）:
+  c= 1  n=200  ok=200  err=0  Q50=2.45ms  P95=2.7ms  max=3.47ms  吞吐=395.1req/s  墙钟=0.51s
+  c= 8  n=200  ok=200  err=0  Q50=13.45ms  P95=17.27ms  max=20.3ms  吞吐=582.5req/s  墙钟=0.34s
+逐层差值（c=1 Q50）: L1-L0=0.90ms（传输+协议层开销） / L2-L1=0.36ms（工具函数开销）
+逐层差值（c=8 Q50）: L1-L0=2.33ms / L2-L1=4.21ms
+
+【工具函数直测】（进程内交叉验证量级用，非正式读数区，压测客户进程同机 CPU）
+  _run_item_members        Q50=0.001ms P95=0.001ms（300 轮）
+  _run_item_users          Q50=0.001ms P95=0.001ms（300 轮）
+  _run_item_audit          Q50=0.001ms P95=0.001ms（300 轮）
+  _run_item_token          Q50=0.121ms P95=0.135ms（300 轮）
+  _run_item_projection     Q50=0.001ms P95=0.002ms（300 轮）
+
+【瓶颈定位初判】
+c=1 下 L1-L0 差值 0.90ms（传输+协议层），L2-L1 差值 0.36ms（工具函数），进程内五子函数直测合计 Q50≈0.12ms 与 L2-L1 差值同量级——瓶颈初判=传输+协议层（会话建立与 JSON-RPC 开销占主导）；并发升至 c=16 时 Q50=25.44ms/P95=33.59ms。
+
+【异常读数】无——全档零异常
+
+【端口释放验证】端口 8310 受控退出后 connect_ex 探测不可达: True
+【原始读数】D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\lab\ch31\bench\_work\results-20261221-153218.json
+【读数口径】本机 venv 实测=正式读数；无 fresh-install 环境参与；工具函数直测段单独标注非正式。

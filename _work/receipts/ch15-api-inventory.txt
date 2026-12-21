@@ -1,0 +1,186 @@
+== ch015 API 机械盘点（克隆态 v0.1.6-20261210）==
+扫描目录: src\lab_management_system_fastapi\apis
+
+E001 | POST   | /api/auth/login | auth_api.py | auth_login() | 
+E002 | POST   | /api/auth/logout | auth_api.py | auth_logout() | 
+E003 | GET    | /api/auth/me | auth_api.py | auth_get_current_user() | 
+E004 | GET    | /api/auth/menus | auth_api.py | auth_get_menus() | 
+E005 | POST   | /api/auth/native-login | auth_api.py | auth_native_login() | 
+E006 | GET    | /api/auth/permissions | auth_api.py | auth_get_permissions() | 
+E007 | POST   | /api/auth/refresh | auth_api.py | auth_refresh() | 
+E008 | GET    | /api/auth/sso/authorize | auth_api.py | auth_sso_authorize() | SSO 跳转端点（RFC 6749 §4.1.1 授权码流）。返回跳板 URL 而非 302：客户端取   authorizeUrl 做 top-level navigation。    state 由前端生成并原样透传，回跳时前端比对，防 CSRF；redirect_uri 须在后端   白名单内（https 域名之外，原生客户端允许自定义 scheme），白名单配置随部署   env，不入契约；client_secret 仅后端持有，不出现在本契约。
+E009 | POST   | /api/auth/sso/callback | auth_api.py | auth_sso_callback() | 
+E010 | POST   | /api/auth/switch-tenant | auth_api.py | auth_switch_tenant() | 
+E011 | GET    | /api/calculation-methods | calculation_methods_api.py | calculation_methods_list_calculation_methods() | 
+E012 | POST   | /api/calculation-methods | calculation_methods_api.py | calculation_methods_create_calculation_method() | 
+E013 | GET    | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_api.py | calculation_methods_get_calculation_method() | 
+E014 | PUT    | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_api.py | calculation_methods_update_calculation_method() | 
+E015 | DELETE | /api/calculation-methods/{inspectionObjectCode}/{inspectionParameterCode} | calculation_methods_api.py | calculation_methods_delete_calculation_method() | 
+E016 | GET    | /api/contracts | contracts_api.py | contracts_list_contracts() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E017 | POST   | /api/contracts | contracts_api.py | contracts_create_contract() | 
+E018 | GET    | /api/contracts/{id} | contracts_api.py | contracts_get_contract() | 
+E019 | PUT    | /api/contracts/{id} | contracts_api.py | contracts_update_contract() | 
+E020 | DELETE | /api/contracts/{id} | contracts_api.py | contracts_delete_contract() | 
+E021 | GET    | /api/_frontend-bind/snapshot | frontend_bind_meta_api.py | frontend_bind_meta_get_frontend_bind_snapshot() | 
+E022 | GET    | /api/catalog/brands | inspection_catalog_api.py | catalog_list_brands() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E023 | POST   | /api/catalog/brands | inspection_catalog_api.py | catalog_create_brand() | 
+E024 | PUT    | /api/catalog/brands/{code} | inspection_catalog_api.py | catalog_update_brand() | 
+E025 | DELETE | /api/catalog/brands/{code} | inspection_catalog_api.py | catalog_delete_brand() | 
+E026 | GET    | /api/catalog/grades | inspection_catalog_api.py | catalog_list_grades() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E027 | POST   | /api/catalog/grades | inspection_catalog_api.py | catalog_create_grade() | 
+E028 | PUT    | /api/catalog/grades/{code} | inspection_catalog_api.py | catalog_update_grade() | 
+E029 | DELETE | /api/catalog/grades/{code} | inspection_catalog_api.py | catalog_delete_grade() | 
+E030 | GET    | /api/catalog/models | inspection_catalog_api.py | catalog_list_models() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E031 | POST   | /api/catalog/models | inspection_catalog_api.py | catalog_create_model() | 
+E032 | PUT    | /api/catalog/models/{code} | inspection_catalog_api.py | catalog_update_model() | 
+E033 | DELETE | /api/catalog/models/{code} | inspection_catalog_api.py | catalog_delete_model() | 
+E034 | GET    | /api/catalog/specs | inspection_catalog_api.py | catalog_list_specs() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E035 | POST   | /api/catalog/specs | inspection_catalog_api.py | catalog_create_spec() | 
+E036 | PUT    | /api/catalog/specs/{code} | inspection_catalog_api.py | catalog_update_spec() | 
+E037 | DELETE | /api/catalog/specs/{code} | inspection_catalog_api.py | catalog_delete_spec() | 
+E038 | GET    | /api/inspection/links/object-parameter | inspection_dictionary_api.py | inspection_dictionary_list_object_parameter_links() | 
+E039 | POST   | /api/inspection/links/object-parameter | inspection_dictionary_api.py | inspection_dictionary_link_object_parameter() | 
+E040 | DELETE | /api/inspection/links/object-parameter | inspection_dictionary_api.py | inspection_dictionary_unlink_object_parameter() | 
+E041 | GET    | /api/inspection/links/object-standard | inspection_dictionary_api.py | inspection_dictionary_list_object_standard_links() | 
+E042 | POST   | /api/inspection/links/object-standard | inspection_dictionary_api.py | inspection_dictionary_link_object_standard() | 
+E043 | DELETE | /api/inspection/links/object-standard | inspection_dictionary_api.py | inspection_dictionary_unlink_object_standard() | 
+E044 | GET    | /api/inspection/links/specialty-object | inspection_dictionary_api.py | inspection_dictionary_list_specialty_object_links() | 
+E045 | POST   | /api/inspection/links/specialty-object | inspection_dictionary_api.py | inspection_dictionary_link_specialty_object() | 
+E046 | DELETE | /api/inspection/links/specialty-object | inspection_dictionary_api.py | inspection_dictionary_unlink_specialty_object() | 
+E047 | GET    | /api/inspection/links/standard-parameter | inspection_dictionary_api.py | inspection_dictionary_list_standard_parameter_links() | 
+E048 | POST   | /api/inspection/links/standard-parameter | inspection_dictionary_api.py | inspection_dictionary_link_standard_parameter() | 
+E049 | DELETE | /api/inspection/links/standard-parameter | inspection_dictionary_api.py | inspection_dictionary_unlink_standard_parameter() | 
+E050 | GET    | /api/inspection/objects | inspection_dictionary_api.py | inspection_dictionary_list_objects() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E051 | POST   | /api/inspection/objects | inspection_dictionary_api.py | inspection_dictionary_create_object() | 
+E052 | PUT    | /api/inspection/objects/{code} | inspection_dictionary_api.py | inspection_dictionary_update_object() | 
+E053 | DELETE | /api/inspection/objects/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_object() | 
+E054 | GET    | /api/inspection/parameters | inspection_dictionary_api.py | inspection_dictionary_list_parameters() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E055 | POST   | /api/inspection/parameters | inspection_dictionary_api.py | inspection_dictionary_create_parameter() | 
+E056 | PUT    | /api/inspection/parameters/{code} | inspection_dictionary_api.py | inspection_dictionary_update_parameter() | 
+E057 | DELETE | /api/inspection/parameters/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_parameter() | 
+E058 | GET    | /api/inspection/specialties | inspection_dictionary_api.py | inspection_dictionary_list_specialties() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E059 | POST   | /api/inspection/specialties | inspection_dictionary_api.py | inspection_dictionary_create_specialty() | 
+E060 | PUT    | /api/inspection/specialties/{code} | inspection_dictionary_api.py | inspection_dictionary_update_specialty() | 
+E061 | DELETE | /api/inspection/specialties/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_specialty() | 
+E062 | GET    | /api/inspection/standards | inspection_dictionary_api.py | inspection_dictionary_list_standards() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E063 | POST   | /api/inspection/standards | inspection_dictionary_api.py | inspection_dictionary_create_standard() | 
+E064 | PUT    | /api/inspection/standards/{code} | inspection_dictionary_api.py | inspection_dictionary_update_standard() | 
+E065 | DELETE | /api/inspection/standards/{code} | inspection_dictionary_api.py | inspection_dictionary_delete_standard() | 
+E066 | GET    | /api/param-interfaces | param_interfaces_api.py | param_interfaces_list_param_interfaces() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E067 | POST   | /api/param-interfaces | param_interfaces_api.py | param_interfaces_create_param_interface() | 
+E068 | GET    | /api/param-interfaces/links | param_interfaces_api.py | param_interfaces_list_param_interface_links() | 
+E069 | POST   | /api/param-interfaces/links | param_interfaces_api.py | param_interfaces_link_param_interface() | 
+E070 | DELETE | /api/param-interfaces/links | param_interfaces_api.py | param_interfaces_unlink_param_interface() | 
+E071 | GET    | /api/param-interfaces/{code} | param_interfaces_api.py | param_interfaces_get_param_interface() | 
+E072 | PUT    | /api/param-interfaces/{code} | param_interfaces_api.py | param_interfaces_update_param_interface() | 
+E073 | DELETE | /api/param-interfaces/{code} | param_interfaces_api.py | param_interfaces_delete_param_interface() | 
+E074 | GET    | /api/receipts | receipts_api.py | receipts_list_receipts() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E075 | POST   | /api/receipts | receipts_api.py | receipts_create_receipt() | 
+E076 | POST   | /api/receipts/approve/act | receipts_api.py | receipts_act_flow_approve() | 
+E077 | POST   | /api/receipts/archived/act | receipts_api.py | receipts_act_flow_archived() | 
+E078 | POST   | /api/receipts/assigning/act | receipts_api.py | receipts_act_flow_assigning() | 
+E079 | POST   | /api/receipts/data-entry/act | receipts_api.py | receipts_act_flow_data_entry() | 
+E080 | POST   | /api/receipts/issuance/act | receipts_api.py | receipts_act_flow_issuance() | 
+E081 | POST   | /api/receipts/receiving/act | receipts_api.py | receipts_act_flow_receiving() | 
+E082 | POST   | /api/receipts/review/act | receipts_api.py | receipts_act_flow_review() | 
+E083 | GET    | /api/receipts/{id} | receipts_api.py | receipts_get_receipt() | 
+E084 | PUT    | /api/receipts/{id} | receipts_api.py | receipts_update_receipt() | 
+E085 | DELETE | /api/receipts/{id} | receipts_api.py | receipts_delete_receipt() | 
+E086 | GET    | /api/receipts/{id}/history | receipts_api.py | receipts_get_receipt_history() | 
+E087 | PUT    | /api/receipts/{id}/task | receipts_api.py | receipts_assign_task() | 
+E088 | GET    | /api/report-names | report_names_api.py | report_names_list_report_names() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E089 | POST   | /api/report-names | report_names_api.py | report_names_create_report_name() | 
+E090 | GET    | /api/report-names/links/object | report_names_api.py | report_names_list_object_report_name_links() | 
+E091 | POST   | /api/report-names/links/object | report_names_api.py | report_names_link_object_report_name() | 
+E092 | DELETE | /api/report-names/links/object | report_names_api.py | report_names_unlink_object_report_name() | 
+E093 | GET    | /api/report-names/links/parameter | report_names_api.py | report_names_list_report_name_parameter_links() | 
+E094 | POST   | /api/report-names/links/parameter | report_names_api.py | report_names_link_report_name_parameter() | 
+E095 | DELETE | /api/report-names/links/parameter | report_names_api.py | report_names_unlink_report_name_parameter() | 
+E096 | GET    | /api/report-names/links/standard | report_names_api.py | report_names_list_report_name_standard_links() | 
+E097 | POST   | /api/report-names/links/standard | report_names_api.py | report_names_link_report_name_standard() | 
+E098 | DELETE | /api/report-names/links/standard | report_names_api.py | report_names_unlink_report_name_standard() | 
+E099 | GET    | /api/report-names/{code} | report_names_api.py | report_names_get_report_name() | 
+E100 | PUT    | /api/report-names/{code} | report_names_api.py | report_names_update_report_name() | 
+E101 | DELETE | /api/report-names/{code} | report_names_api.py | report_names_delete_report_name() | 
+E102 | GET    | /api/samples | samples_api.py | samples_list_samples() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E103 | POST   | /api/samples | samples_api.py | samples_create_sample() | 
+E104 | GET    | /api/samples/{id} | samples_api.py | samples_get_sample() | 
+E105 | PUT    | /api/samples/{id} | samples_api.py | samples_update_sample() | 
+E106 | DELETE | /api/samples/{id} | samples_api.py | samples_delete_sample() | 
+E107 | PUT    | /api/samples/{id}/ext | samples_api.py | samples_update_sample_ext() | 
+E108 | GET    | /api/summary | summary_api.py | summary_get_report_summary() | 
+E109 | GET    | /api/summary/stats | summary_api.py | summary_get_dashboard_stats() | 
+E110 | GET    | /api/technical-requirements | technical_requirements_api.py | technical_requirements_list_technical_requirements() | 
+E111 | POST   | /api/technical-requirements | technical_requirements_api.py | technical_requirements_create_technical_requirement() | 
+E112 | GET    | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_api.py | technical_requirements_get_technical_requirement() | 
+E113 | PUT    | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_api.py | technical_requirements_update_technical_requirement() | 
+E114 | DELETE | /api/technical-requirements/{inspectionObjectCode}/{inspectionParameterCode}/{judgmentStandardCode} | technical_requirements_api.py | technical_requirements_delete_technical_requirement() | 
+E115 | GET    | /api/test-records | test_records_api.py | test_records_list_test_records() | 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+E116 | POST   | /api/test-records | test_records_api.py | test_records_create_test_record() | 
+E117 | GET    | /api/test-records/{id} | test_records_api.py | test_records_get_test_record() | 
+E118 | PUT    | /api/test-records/{id} | test_records_api.py | test_records_update_test_record() | 
+E119 | DELETE | /api/test-records/{id} | test_records_api.py | test_records_delete_test_record() | 
+E120 | PATCH  | /api/test-records/{id}/verdict | test_records_api.py | test_records_set_verdict() | 
+
+端点总数: 120
+按文件(router)小计:
+  auth_api.py: 10
+  calculation_methods_api.py: 5
+  contracts_api.py: 5
+  frontend_bind_meta_api.py: 1
+  inspection_catalog_api.py: 16
+  inspection_dictionary_api.py: 28
+  param_interfaces_api.py: 8
+  receipts_api.py: 14
+  report_names_api.py: 14
+  samples_api.py: 6
+  summary_api.py: 2
+  technical_requirements_api.py: 5
+  test_records_api.py: 6
+按业务域(路径首段)小计:
+  /api/_frontend-bind: 1
+  /api/auth: 10
+  /api/calculation-methods: 5
+  /api/catalog: 16
+  /api/contracts: 5
+  /api/inspection: 28
+  /api/param-interfaces: 8
+  /api/receipts: 14
+  /api/report-names: 14
+  /api/samples: 6
+  /api/summary: 2
+  /api/technical-requirements: 5
+  /api/test-records: 6
+  基建/其他: 0
+
+app.py 内联基建端点（不入功能树，include_in_schema=False）：
+  GET /health —— 匿名 200 纯探针（app.py）
+  GET / —— 307 跳转 /docs（app.py）
+
+== entities.py 实体核对 ==
+  Base -> None (0 列)
+  DrizzleMigrations -> __drizzle_migrations (3 列)
+  InspectionParamInterfaces -> inspection_param_interfaces (10 列)
+  InspectionParameters -> inspection_parameters (18 列)
+  InspectionReportNames -> inspection_report_names (16 列)
+  InspectionSpecialties -> inspection_specialties (11 列)
+  InspectionStandards -> inspection_standards (15 列)
+  Contracts -> contracts (23 列)
+  InspectionObjects -> inspection_objects (22 列)
+  InspectionParamInterfaceLinks -> inspection_param_interface_links (9 列)
+  InspectionReportNameParameters -> inspection_report_name_parameters (7 列)
+  InspectionReportNameStandards -> inspection_report_name_standards (8 列)
+  InspectionStandardParameters -> inspection_standard_parameters (6 列)
+  InspectionBrands -> inspection_brands (9 列)
+  InspectionCalculationMethods -> inspection_calculation_methods (17 列)
+  InspectionGrades -> inspection_grades (9 列)
+  InspectionModels -> inspection_models (9 列)
+  InspectionObjectParameters -> inspection_object_parameters (9 列)
+  InspectionObjectReportNames -> inspection_object_report_names (7 列)
+  InspectionObjectStandards -> inspection_object_standards (8 列)
+  InspectionSpecialtyObjects -> inspection_specialty_objects (7 列)
+  InspectionSpecs -> inspection_specs (9 列)
+  SampleReceipts -> sample_receipts (48 列)
+  InspectionTechnicalRequirements -> inspection_technical_requirements (28 列)
+  Samples -> samples (25 列)
+  TestRecords -> test_records (14 列)

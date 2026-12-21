@@ -1,0 +1,43 @@
+# ch12 schema_ab_exp 好/烂 schema 对照实验回执（降级路线：静态对照+校验层实测）
+日期: 2026-12-17
+环境: Python 3.10.11 / mcp==2.3.0 / mcp-types==2.3.0 / httpx2==2.14.0 / jsonschema==4.26.0
+spec revision: 2026-07-28（version-lock.json 冻结口径）
+工作目录: output/xr-know-027/code/mcp-book 仓根
+命令: .venv/Scripts/python.exe -X utf8 lab/ch12/schema_ab_exp/run_exp.py
+退出码: 0（三段全过）
+降级申报: 模型调用成功率对照未实测（venv 无模型接入 SDK，ch05 仅交互式客户端配置，ch06 为 Inspector CLI 无模型决策回路，SDK Client 纯协议层）；独有素材改走校验层拦截率对照实测，候主笔臂裁定
+---- 输出全文 ----
+=== schema 好/烂对照实验（降级路线：静态对照 + 校验层实测）===
+DECL> 模型调用成功率对照未实测（无模型接入，申报见文件头）；本章独有素材=校验层拦截率对照实测读数
+=== STAGE-1 线上形态捕获（tools/list 的 wire 读数）===
+--- query_test_record ---
+DESCRIPTION> 按样品编号查询检测记录，可按结论筛选、可只看最新一条。
+INPUT_SCHEMA> {"type": "object", "properties": {"sample_code": {"pattern": "^S-\\d{4}-\\d{4}$", "title": "Sample Code", "type": "string"}, "conclusion": {"anyOf": [{"enum": ["合格", "不合格"], "type": "string"}, {"type": "null"}], "default": null, "title": "Conclusion"}, "latest_only": {"default": false, "title": "Latest Only", "type": "boolean"}}, "required": ["sample_code"], "title": "query_test_recordArguments"}
+--- query_record ---
+DESCRIPTION> 查询检测记录。
+INPUT_SCHEMA> {"type": "object", "properties": {"sample_code": {"default": "", "title": "Sample Code", "type": "string"}, "conclusion": {"default": "", "title": "Conclusion", "type": "string"}, "latest_only": {"default": "", "title": "Latest Only"}}, "title": "query_recordArguments"}
+CAPTURE> 好 schema 约束点: pattern = True / enum = True / required = ['sample_code']
+CAPTURE> 烂 schema 约束点: required = （键缺席） / enum = False / pattern = False
+CAPTURE> 判读: 两版差异全在 wire 上可见——模型未调用前就已处在不同的信息面
+=== STAGE-2 校验层 A/B（jsonschema Draft 2020-12，8 组参数批）===
+PASS   | V1-合法全量 | 好 schema=放 烂 schema=放
+PASS   | V2-合法最小 | 好 schema=放 烂 schema=放
+REJECT | E1-枚举错值(杜撰值) | 好 schema=拒 烂 schema=放 | 拒因: '作废' is not valid under any of the given schemas
+REJECT | E2-枚举错值(口径漂移) | 好 schema=拒 烂 schema=放 | 拒因: 'PASS' is not valid under any of the given schemas
+REJECT | E3-类型错位(布尔给了字符串) | 好 schema=拒 烂 schema=放 | 拒因: '是' is not of type 'boolean'
+REJECT | E4-缺必填(编号缺席) | 好 schema=拒 烂 schema=放 | 拒因: 'sample_code' is a required property
+REJECT | E5-编号格式(尾随空格) | 好 schema=拒 烂 schema=放 | 拒因: 'S-2024-0101 ' does not match '^S-\\d{4}-\\d{4}$'
+REJECT | E6-编号格式(小写前缀) | 好 schema=拒 烂 schema=放 | 拒因: 's-2024-0101' does not match '^S-\\d{4}-\\d{4}$'
+SCORE> 好 schema: 拒 6/8（6 错法全拦 + 2 合法全放）
+SCORE> 烂 schema: 拒 0/8
+SCORE> 判读: 错法在好 schema 入口全部有裁决与线索，烂 schema 一路绿灯
+=== STAGE-3 下游后果对照（SDK 真调用，内存通道）===
+V2-基线> 好 schema isError: False structuredContent: {"count": 2, "records": [{"record_id": "REC-001", "sample_code": "S-2024-0101", "item": "混凝土抗压强度", "conclusion": "合格"}, {"record_id": "REC-002", "sample_code": "S-2024-0101", "item": "混凝土抗压强度", "conclusion": "不合格"}]}
+V2-基线> 烂 schema isError: False structuredContent: {"count": 2, "records": [{"record_id": "REC-001", "sample_code": "S-2024-0101", "item": "混凝土抗压强度", "conclusion": "合格"}, {"record_id": "REC-002", "sample_code": "S-2024-0101", "item": "混凝土抗压强度", "conclusion": "不合格"}]}
+E1-好> isError: True
+E1-好> 拒因引文: Input should be '合格' or '不合格' [type=literal_error, input_value='作废', input_type=str]
+E1-烂> isError: False structuredContent: {"count": 0, "records": []}
+E3-烂> isError: False structuredContent: {"count": 1, "records": [{"record_id": "REC-002", "sample_code": "S-2024-0101", "item": "混凝土抗压强度", "conclusion": "不合格"}]}
+DOWNSTREAM> 判读: 同一组错法——好 schema 入口拒绝并给出合法取值，烂 schema 放行后在业务层变成一条 count=0 的假成功
+DOWNSTREAM> 判读: 烂 schema 迫使工具体内置字符串语义猜测（server_pair.py _TRUE_TOKENS），猜对是运气，猜错不报错
+PASS> 线上形态捕获 / 校验层 A/B / 下游后果对照 全部通过

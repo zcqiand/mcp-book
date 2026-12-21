@@ -1,0 +1,21 @@
+# 回执：ch11-multirev-run
+# 实测日：2026-12-17
+# 环境：Windows 11 Pro 10.0.22631 / mcp-book 仓 venv python 3.10.11
+# 版本口径：mcp==2.3.0（version-lock.json 冻结）/ MCP spec revision 2026-07-28
+# 命令：.venv/Scripts/python.exe -I lab/ch11/capability_exp.py --only multirev（mcp-book 仓根）
+# 说明：正文为该命令一次运行的完整转录；--only multirev=独有素材（多 revision
+#       capability 呈现差异）的最小复现面，STAGE-0/3/4 三段；与全量回执
+#       ch11-capability-run.txt 的 STAGE-3 段读数一致（同代码两次独立运行互证）。
+#       modern 清单读数（listChanged=true 三连）取自全量回执 STAGE-1 段
+=== STAGE-0 启动实验 server（port=8214）===
+STAGE-0> 端口 8214 就绪
+=== STAGE-3 多 revision 对照（legacy 流量全程标注 2025-11-25）===
+RAW-LEGACY-INIT> 判读: 握手期（2025-11-25 revision 对照）initialize 200
+RAW-LEGACY-INIT> protocolVersion: 2025-11-25
+RAW-LEGACY-INIT> serverInfo: {"name": "lab-query", "version": ""}
+RAW-LEGACY-INIT> capabilities: {"prompts": {"listChanged": false}, "resources": {"listChanged": false, "subscribe": false}, "tools": {"listChanged": false}}
+RAW-LEGACY-INIT> 判读: 同一注册面，握手期清单 listChanged=False / subscribe=False
+MULTIREV> 对照结论: modern 清单 listChanged=True（STAGE-1 读数），legacy 清单全 False——同一 server 两种 revision 两种能力呈现
+=== STAGE-4 受控退出 ===
+STAGE-4> 端口已释放: True
+PASS> 能力清单基线 / 开关实验 / 多 revision 对照 / 受控退出 全部通过

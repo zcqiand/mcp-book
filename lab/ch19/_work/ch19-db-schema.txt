@@ -1,0 +1,32 @@
+===== ch019 章级验证库 schema 收口 =====
+date: 2026-12-17
+database: lab_ch19_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+schema source: 冻结 tag v0.1.6-20261210 entities.py Base.metadata.create_all（conftest.py 同款配方）
+seed design: receipts 8 行（状态七态/类别四档/结果三态/报告编号有无）+ samples 8 + contracts 3 + test_records 4（pass/fail/未判两行）+ 字典与专业前置件
+today basis: created_at_utc_date=2026-12-17 test_start_date_local_date=2026-12-17
+  __drizzle_migrations: 0 rows
+  contracts: 3 rows
+  inspection_brands: 0 rows
+  inspection_calculation_methods: 0 rows
+  inspection_grades: 0 rows
+  inspection_models: 0 rows
+  inspection_object_parameters: 0 rows
+  inspection_object_report_names: 0 rows
+  inspection_object_standards: 0 rows
+  inspection_objects: 0 rows
+  inspection_param_interface_links: 0 rows
+  inspection_param_interfaces: 0 rows
+  inspection_parameters: 1 rows
+  inspection_report_name_parameters: 0 rows
+  inspection_report_name_standards: 0 rows
+  inspection_report_names: 4 rows
+  inspection_specialties: 1 rows
+  inspection_specialty_objects: 0 rows
+  inspection_specs: 0 rows
+  inspection_standard_parameters: 0 rows
+  inspection_standards: 1 rows
+  inspection_technical_requirements: 0 rows
+  sample_receipts: 8 rows
+  samples: 8 rows
+  test_records: 4 rows
+row total: 30

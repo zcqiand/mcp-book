@@ -1,0 +1,9 @@
+TOOLS> list: ['get_sample_count']
+TOOLS> call: {
+  "lab_name": "实验室一",
+  "sample_count": 42
+}
+RESOURCES> list: ['stats://weekly']
+RESOURCES> read: 本周收到样品 42 件，完成检测 35 件，合格率 96.9%，积压 7 件。
+PROMPTS> list: ['inspection_report']
+PROMPTS> get: user: 请为 实验室一 起草一份巡检报告：列出发现的问题、风险等级与整改期限。

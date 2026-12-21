@@ -1,0 +1,31 @@
+===== ch021 章级验证库 schema 收口 =====
+date: 2026-12-17
+database: lab_ch21_verify @ 127.0.0.1:54321 (embedded-postgres, postgres/postgres)
+schema source: 冻结 tag v0.1.6-20261210 entities.py Base.metadata.create_all（ch21/conftest.py session fixture 同款配方）
+seed: 逐行镜像 ch18/_work/seed_db.py（合同 3 / 委托单 4 / 样品 8 / 字典 5 / 检测记录 2）；test_records 中 TR-CH21-% 行已由 clean_write_state teardown 清场
+  __drizzle_migrations: 0 rows
+  contracts: 3 rows
+  inspection_brands: 0 rows
+  inspection_calculation_methods: 0 rows
+  inspection_grades: 0 rows
+  inspection_models: 0 rows
+  inspection_object_parameters: 0 rows
+  inspection_object_report_names: 0 rows
+  inspection_object_standards: 0 rows
+  inspection_objects: 0 rows
+  inspection_param_interface_links: 0 rows
+  inspection_param_interfaces: 0 rows
+  inspection_parameters: 1 rows
+  inspection_report_name_parameters: 0 rows
+  inspection_report_name_standards: 0 rows
+  inspection_report_names: 2 rows
+  inspection_specialties: 1 rows
+  inspection_specialty_objects: 0 rows
+  inspection_specs: 0 rows
+  inspection_standard_parameters: 0 rows
+  inspection_standards: 1 rows
+  inspection_technical_requirements: 0 rows
+  sample_receipts: 4 rows
+  samples: 8 rows
+  test_records: 2 rows
+row total: 22

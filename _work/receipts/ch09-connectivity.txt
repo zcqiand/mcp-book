@@ -1,0 +1,37 @@
+PORT> 127.0.0.1:8210 就绪
+=== ① 裸探针三发（HTTP 层原貌）===
+--- PROBE-A initialize + params 平铺旧形态（spec 2025-11-25 前口径）---
+PROBE-A> 状态码: 400
+PROBE-A> Content-Type: application/json
+PROBE-A> mcp-session-id: None
+PROBE-A> 响应体原文:
+{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"params._meta must be an object carrying the required 'io.modelcontextprotocol/protocolVersion' and 'io.modelcontextprotocol/clientCapabilities' envelope keys"}}
+--- PROBE-B initialize + _meta 信封 + Mcp-Method 头（形态齐备）---
+PROBE-B> 状态码: 404
+PROBE-B> Content-Type: application/json
+PROBE-B> mcp-session-id: None
+PROBE-B> 响应体原文:
+{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found","data":"initialize"}}
+--- PROBE-C tools/list + _meta 信封 + Mcp-Method 头（无握手直呼）---
+PROBE-C> 状态码: 200
+PROBE-C> Content-Type: application/json
+PROBE-C> mcp-session-id: None
+PROBE-C> 响应体原文:
+{"jsonrpc":"2.0","id":1,"result":{"cacheScope":"private","resultType":"complete","tools":[{"description":"\u8fd4\u56de\u5168\u90e8\u5b9e\u9a8c\u5ba4\u7684\u6e05\u5355\uff08\u6f14\u793a\u6570\u636e\uff09\u3002","inputSchema":{"type":"object","properties":{},"title":"list_labsArguments"},"name":"list_labs","outputSchema":{"properties":{"result":{"items":{"additionalProperties":{"type":"string"},"type":"object"},"title":"Result","type":"array"}},"required":["result"],"title":"list_labsOutput","type":"object"}},{"description":"\u6309\u5b9e\u9a8c\u5ba4\u540d\u67e5\u8be2\u68c0\u6d4b\u8bb0\u5f55\uff08\u6f14\u793a\u6570\u636e\uff09\uff0c\u6700\u591a\u8fd4\u56de limit \u6761\u3002\n\n    lab_name \u5fc5\u987b\u662f list_labs \u8fd4\u56de\u6e05\u5355\u4e2d\u7684\u5b9e\u9a8c\u5ba4\u540d\uff1b\n    limit \u53d6\u503c\u8303\u56f4\u4e3a 1-50\uff0c\u8d85\u51fa\u8303\u56f4\u89c6\u4e3a\u8c03\u7528\u65b9\u53c2\u6570\u9519\u8bef\u3002\n    ","inputSchema":{"type":"object","properties":{"lab_name":{"title":"Lab Name","type":"string"},"limit":{"default":10,"title":"Limit","type":"integer"}},"required":["lab_name"],"title":"get_test_recordsArguments"},"name":"get_test_records","outputSchema":{"properties":{"result":{"items":{"additionalProperties":{"type":"string"},"type":"object"},"title":"Result","type":"array"}},"required":["result"],"title":"get_test_recordsOutput","type":"object"}}],"ttlMs":0,"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"lab-query","version":""}}}}
+=== ② SDK client 全链（tools/list + tools/call）===
+SDK> tools/list 共 2 个工具
+SDK> TOOL> list_labs
+SDK> TOOL> get_test_records
+SDK> tools/call list_labs ->
+SDK> isError: False
+SDK> structuredContent: {"result": [{"lab_id": "LAB-001", "lab_name": "检测一室", "city": "北京"}, {"lab_id": "LAB-002", "lab_name": "检测二室", "city": "上海"}, {"lab_id": "LAB-003", "lab_name": "环境实验室", "city": "广州"}]}
+SDK> content[0].text 首 60 字: {
+  "lab_id": "LAB-001",
+  "lab_name": "检测一室",
+  "city": "北京
+SDK> tools/call get_test_records(检测一室, limit=2) ->
+SDK> isError: False
+SDK> structuredContent: {"result": [{"record_id": "REC-001", "lab_name": "检测一室", "sample_code": "S-2024-0101", "item": "混凝土抗压强度", "conclusion": "合格"}, {"record_id": "REC-002", "lab_name": "检测一室", "sample_code": "S-2024-0102", "item": "混凝土抗压强度", "conclusion": "不合格"}]}
+SDK> tools/call get_test_records(未知实验室) -> isError: True
+SDK> content[0].text: Error executing tool get_test_records
+PASS> tools/list + 3 次 tools/call 全部通过

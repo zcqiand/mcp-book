@@ -1,0 +1,28 @@
+ch06 装饰器形态探针回执（fact-checker 核查臂补测，2026-12-17）
+====================================
+
+目的: 裁定 ch4「裸写 @server.tool 抛 TypeError」与 ch6「裸写不会把函数注册进工具清单（静默缺席）」两处矛盾口径，取协议层实测地面真值。
+
+环境: xr-know-027 code/mcp-book .venv（mcp==2.3.0，pip show 实测与 ch06-stdio-smoke.txt 一致）
+
+探针件: _work/tmp-ch06-probe/probe_bare.py（裸写 @server.tool，不带括号，其余与正件同构）
+客户端件: _work/tmp-ch06-probe/probe_client.py（复用 smoke_test.py 同款 StdioServerParameters + Client.list_tools 路径）
+
+命令原文（cwd=code/mcp-book 仓根）:
+  ./.venv/Scripts/python.exe ../../_work/tmp-ch06-probe/probe_client.py
+
+输出（2>&1 逐字）:
+Traceback (most recent call last):
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\_work\tmp-ch06-probe\probe_bare.py", line 7, in <module>
+    def probe_tool() -> str:
+  File "...\mcp\server\mcpserver\server.py", line 720, in tool
+    raise TypeError(
+TypeError: The @tool decorator was used incorrectly. Did you forget to call it? Use @tool() instead of @tool
+CLIENT-EXC> ExceptionGroup unhandled errors in a TaskGroup (1 sub-exception)
+
+结论:
+  - 裸写 @server.tool（不带括号）＝注册阶段抛 TypeError，server 进程在启动即崩溃，客户端根本拿不到工具枚举——ch4 第 109-110 行注释的口径正确。
+  - 漏写装饰器（server_stdio_fault.py 形态）＝静默缺席（tools/list 仅 1 条，回执 ch06-inspector-fault.txt），进程正常启动。
+  - 两种故障形态不同：崩溃型 vs 静默缺席型。ch6 清单 6-1 注释与 6.2 节正文把两者混述且对裸写行为描述错误（判 error，见 chapter-006.verdict.json E2）。
+
+注: 探针件为核查过程件，落 _work/tmp-ch06-probe/（不入库）；本回执为 issue 证据链存档。

@@ -1,0 +1,91 @@
+=== ch30 双仓对照走查回执 ===
+走查日期: 2026-12-21
+saas 仓: D:\qiand-life\1-projects\xr-code-suite\output\saas-identity-platform-fastapi @ v0.1.9-20261102
+lab 仓:  D:\qiand-life\1-projects\xr-code-suite\output\lab-management-system-fastapi @ v0.1.6-20261210
+方法声明: 全部证据取 git tag 态 (git show / git grep / git ls-tree), 两仓工作树零触碰 (ch29 判例: worktree 有 tag 后实差, 禁读现态)。
+零端口占用申报: 本章 exec code_requirements.type=none, 零服务零端口, 本次走查未启动任何进程服务。
+
+[DIM-1] 判定: 成立 | 命令: git show <tag>:pyproject.toml + git grep -n -i -e bcrypt <tag> -- src/
+  saas pyproject bcrypt 声明行: 共 2 行
+      # 密码校验（bcrypt，家族 `plain:` 前缀约定的回退分支；REQ-2026-002 批1）
+      "bcrypt==4.3.0",
+  lab pyproject bcrypt 声明行: 共 0 行 (零命中)
+  saas src grep bcrypt: 共 4 行命中
+  saas src grep bcrypt: 其中 4 行转录如下 (非位置截取, 仅样例):
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:5:- 密码列家族 dev 约定 ``plain:{password}`` 占位直比；bcrypt 哈希为回退分支
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:14:import bcrypt
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:54:        return bcrypt.checkpw(password.encode(), stored.encode())
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:56:        # 库里不是合法 bcrypt 哈希（脏数据）——同错密码语义，不泄露存储形态
+  lab src grep bcrypt: 共 0 行命中
+  lab src grep bcrypt: (零命中)
+
+[DIM-2] 判定: 成立 | 命令: git grep -n -i -e oauth -e sso (lab) / -e JwtIssuer (saas) / 密码校验词面 (lab) @tag -- src/
+  lab src grep -i oauth|sso: 共 90 行命中
+  lab src grep -i oauth|sso: 其中 12 行转录如下 (非位置截取, 仅样例):
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:34:from lab_management_system_fastapi.models.o_auth_response_type import OAuthResponseType
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:37:from lab_management_system_fastapi.models.sso_callback_request import SsoCallbackRequest
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:38:from lab_management_system_fastapi.models.sso_redirect import SsoRedirect
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:166:    "/api/auth/sso/authorize",
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:168:        200: {"model": SsoRedirect, "description": "The request has succeeded."},
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:174:async def auth_sso_authorize(
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:175:    response_type: OAuthResponseType = Query(None, description="", alias="response_type"),
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:179:) -> SsoRedirect:
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:180:    """  SSO 跳转端点（RFC 6749 §4.1.1 授权码流）。返回跳板 URL 而非 302：客户端取   authorizeUrl 做 top-level navigation。    state 由前端生成并原样透传，回跳时前端比对，防 CSRF；redirect_uri 须在后端   白名单内（https 域名之外，原生客户端允许自定义 scheme），白名单配置随部署   env，不入契约；client_secret 仅后端持有，不出现在本契约。"""
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:183:    return await BaseAuthApi.subclasses[0]().auth_sso_authorize(response_type, client_id, redirect_uri, state)
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:187:    "/api/auth/sso/callback",
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:195:async def auth_sso_callback(
+  lab 命中文件 (19 个): src/lab_management_system_fastapi/apis/auth_api.py, src/lab_management_system_fastapi/apis/auth_api_base.py, src/lab_management_system_fastapi/app.py, src/lab_management_system_fastapi/impl/auth_impl.py, src/lab_management_system_fastapi/impl/config.py, src/lab_management_system_fastapi/impl/directory.py, src/lab_management_system_fastapi/impl/errors.py, src/lab_management_system_fastapi/impl/inspection_support.py, src/lab_management_system_fastapi/impl/menu_cache.py, src/lab_management_system_fastapi/impl/receipts_impl.py, src/lab_management_system_fastapi/impl/saas_client.py, src/lab_management_system_fastapi/impl/summary_impl.py, src/lab_management_system_fastapi/models/backend_config.py, src/lab_management_system_fastapi/models/backend_features.py, src/lab_management_system_fastapi/models/o_auth_grant_type.py, src/lab_management_system_fastapi/models/o_auth_response_type.py, src/lab_management_system_fastapi/models/sso_callback_request.py, src/lab_management_system_fastapi/models/sso_redirect.py, src/lab_management_system_fastapi/security_api.py
+  saas src grep JwtIssuer: 共 11 行命中
+  saas src grep JwtIssuer: 其中 11 行转录如下 (非位置截取, 仅样例):
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/app.py:58:from saas_identity_platform_fastapi.impl.security import JwtIssuer
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/app.py:125:    app.state.jwt = JwtIssuer(config)
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/oauth_impl.py:27:    JwtIssuer,
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/oauth_impl.py:76:    jwt_issuer: JwtIssuer,
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/oauth_impl.py:142:        jwt_issuer: JwtIssuer = ctx.request.app.state.jwt
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/oauth_impl.py:159:        jwt_issuer: JwtIssuer,
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/oauth_impl.py:210:        jwt_issuer: JwtIssuer,
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:3:镜像 springboot JwtIssuer / TokenIssuer（REQ-2026-002 批1，语义逐条对照）：
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:60:class JwtIssuer:
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:105:def require_bearer(ctx: RequestContext, issuer: JwtIssuer) -> dict[str, object]:
+      v0.1.9-20261102:src/saas_identity_platform_fastapi/impl/security.py:144:            # 真签在 JWT（JwtIssuer 持有）；库列 NOT NULL 存占位（springboot "n/a" 同款）
+  saas 命中文件 (3 个): src/saas_identity_platform_fastapi/app.py, src/saas_identity_platform_fastapi/impl/oauth_impl.py, src/saas_identity_platform_fastapi/impl/security.py
+  lab src grep hashpw|checkpw|verify_password|password_hash: 共 0 行命中
+  lab src grep hashpw|checkpw|verify_password|password_hash: (零命中)
+  预期=零命中(本地无密码校验); 本读数仅如实申报, 不因命中翻转本维判定
+
+[DIM-3] 判定: 成立 | 命令: git grep -n -i -e audit -e 审计 v0.1.9-20261102 -- src/
+  saas src grep -i audit|审计: 共 0 行命中
+  saas src grep -i audit|审计: (零命中)
+  复核通过: 支撑 R27-01 申报「saas 仓无审计模块」(tag 态零命中)
+
+[DIM-4] 判定: 不成立 | 命令: git grep -n -i -e tenant <tag> -- src/ (两仓)
+  saas src grep -i tenant: 共 899 行命中, 51 个文件
+  代表文件 (entities/security): src/saas_identity_platform_fastapi/entities.py, src/saas_identity_platform_fastapi/impl/security.py
+  全部命中文件: src/saas_identity_platform_fastapi/apis/admin_tenants_api.py, src/saas_identity_platform_fastapi/apis/admin_tenants_api_base.py, src/saas_identity_platform_fastapi/apis/me_api.py, src/saas_identity_platform_fastapi/apis/me_api_base.py, src/saas_identity_platform_fastapi/apis/tenant_applications_api.py, src/saas_identity_platform_fastapi/apis/tenant_applications_api_base.py, src/saas_identity_platform_fastapi/apis/tenant_members_api.py, src/saas_identity_platform_fastapi/apis/tenant_members_api_base.py, src/saas_identity_platform_fastapi/apis/tenant_role_menus_api.py, src/saas_identity_platform_fastapi/apis/tenant_role_menus_api_base.py, src/saas_identity_platform_fastapi/apis/tenant_roles_api.py, src/saas_identity_platform_fastapi/apis/tenant_roles_api_base.py, src/saas_identity_platform_fastapi/app.py, src/saas_identity_platform_fastapi/entities.py, src/saas_identity_platform_fastapi/impl/admin_clients_impl.py, src/saas_identity_platform_fastapi/impl/applications_impl.py, src/saas_identity_platform_fastapi/impl/assemble.py, src/saas_identity_platform_fastapi/impl/auth_impl.py, src/saas_identity_platform_fastapi/impl/me_impl.py, src/saas_identity_platform_fastapi/impl/members_impl.py, src/saas_identity_platform_fastapi/impl/menus_impl.py, src/saas_identity_platform_fastapi/impl/oauth_impl.py, src/saas_identity_platform_fastapi/impl/role_menus_impl.py, src/saas_identity_platform_fastapi/impl/roles_impl.py, src/saas_identity_platform_fastapi/impl/security.py, src/saas_identity_platform_fastapi/impl/tenants_impl.py, src/saas_identity_platform_fastapi/models/admin_tenants_list_tenants200_response.py, src/saas_identity_platform_fastapi/models/create_tenant_request.py, src/saas_identity_platform_fastapi/models/current_user.py, src/saas_identity_platform_fastapi/models/login_response.py, src/saas_identity_platform_fastapi/models/role_menu_grant.py, src/saas_identity_platform_fastapi/models/set_tenant_member_roles_request.py, src/saas_identity_platform_fastapi/models/subscribe_tenant_application_request.py, src/saas_identity_platform_fastapi/models/switch_tenant_response.py, src/saas_identity_platform_fastapi/models/sys_role.py, src/saas_identity_platform_fastapi/models/tenant.py, src/saas_identity_platform_fastapi/models/tenant_application.py, src/saas_identity_platform_fastapi/models/tenant_applications_list_tenant_applications200_response.py, src/saas_identity_platform_fastapi/models/tenant_member.py, src/saas_identity_platform_fastapi/models/tenant_member_status.py, src/saas_identity_platform_fastapi/models/tenant_member_user_view.py, src/saas_identity_platform_fastapi/models/tenant_member_view.py, src/saas_identity_platform_fastapi/models/tenant_members_change_tenant_user_status_request.py, src/saas_identity_platform_fastapi/models/tenant_members_invite_tenant_user_request.py, src/saas_identity_platform_fastapi/models/tenant_members_list_tenant_users200_response.py, src/saas_identity_platform_fastapi/models/tenant_membership.py, src/saas_identity_platform_fastapi/models/tenant_roles_list_sys_roles200_response.py, src/saas_identity_platform_fastapi/models/tenant_status.py, src/saas_identity_platform_fastapi/models/token_response.py, src/saas_identity_platform_fastapi/models/update_tenant_application_request.py, src/saas_identity_platform_fastapi/models/update_tenant_request.py
+  lab src grep -i tenant: 共 428 行命中
+  lab src grep -i tenant: 其中 12 行转录如下 (非位置截取, 仅样例):
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:39:from lab_management_system_fastapi.models.switch_tenant_request import SwitchTenantRequest
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:204:    "/api/auth/switch-tenant",
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:212:async def auth_switch_tenant(
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:213:    switch_tenant_request: SwitchTenantRequest = Body(None, description=""),
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api.py:217:    return await BaseAuthApi.subclasses[0]().auth_switch_tenant(switch_tenant_request)
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api_base.py:18:from lab_management_system_fastapi.models.switch_tenant_request import SwitchTenantRequest
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api_base.py:91:    async def auth_switch_tenant(
+      v0.1.6-20261210:src/lab_management_system_fastapi/apis/auth_api_base.py:93:        switch_tenant_request: SwitchTenantRequest,
+      v0.1.6-20261210:src/lab_management_system_fastapi/entities.py:197:        Index("idx_contracts_tenant", "tenant_id"),
+      v0.1.6-20261210:src/lab_management_system_fastapi/entities.py:198:        Index("idx_contracts_tenant_code", "tenant_id", "contract_code", unique=True),
+      v0.1.6-20261210:src/lab_management_system_fastapi/entities.py:211:    tenant_id: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''::text"))
+      v0.1.6-20261210:src/lab_management_system_fastapi/entities.py:460:        Index("idx_brands_tenant", "tenant_id"),
+  lab 命中文件 (40 个): src/lab_management_system_fastapi/apis/auth_api.py, src/lab_management_system_fastapi/apis/auth_api_base.py, src/lab_management_system_fastapi/entities.py, src/lab_management_system_fastapi/impl/auth_impl.py, src/lab_management_system_fastapi/impl/calculation_methods_impl.py, src/lab_management_system_fastapi/impl/config.py, src/lab_management_system_fastapi/impl/contracts_impl.py, src/lab_management_system_fastapi/impl/directory.py, src/lab_management_system_fastapi/impl/inspection_catalog_impl.py, src/lab_management_system_fastapi/impl/inspection_dictionary_impl.py, src/lab_management_system_fastapi/impl/inspection_support.py, src/lab_management_system_fastapi/impl/menu_cache.py, src/lab_management_system_fastapi/impl/param_interfaces_impl.py, src/lab_management_system_fastapi/impl/receipts_impl.py, src/lab_management_system_fastapi/impl/report_names_impl.py, src/lab_management_system_fastapi/impl/saas_client.py, src/lab_management_system_fastapi/impl/samples_impl.py, src/lab_management_system_fastapi/impl/security.py, src/lab_management_system_fastapi/impl/summary_impl.py, src/lab_management_system_fastapi/impl/technical_requirements_impl.py, src/lab_management_system_fastapi/impl/test_records_impl.py, src/lab_management_system_fastapi/models/auth_context.py, src/lab_management_system_fastapi/models/auth_state.py, src/lab_management_system_fastapi/models/auth_state_authenticated_value.py, src/lab_management_system_fastapi/models/auth_state_awaiting_tenant.py, src/lab_management_system_fastapi/models/auth_state_awaiting_tenant_value.py, src/lab_management_system_fastapi/models/contract.py, src/lab_management_system_fastapi/models/current_user_session.py, src/lab_management_system_fastapi/models/inspection_brand.py, src/lab_management_system_fastapi/models/inspection_grade.py, src/lab_management_system_fastapi/models/inspection_model.py, src/lab_management_system_fastapi/models/inspection_spec.py, src/lab_management_system_fastapi/models/login_response.py, src/lab_management_system_fastapi/models/my_tenant.py, src/lab_management_system_fastapi/models/sample.py, src/lab_management_system_fastapi/models/sample_receipt.py, src/lab_management_system_fastapi/models/switch_tenant_request.py, src/lab_management_system_fastapi/models/technical_requirement.py, src/lab_management_system_fastapi/models/test_record.py, src/lab_management_system_fastapi/models/token_storage_keys.py
+  lab 与预期不符: 有 tenant 命中 (如实申报)
+
+[DIM-5] 判定: 成立 | 命令: git ls-tree -r <tag> -- src/ + git show <tag>:<security.py>
+  src/saas_identity_platform_fastapi/impl/security.py: verify_path_tenant=在位, 403/Forbidden 词面=在位
+  lab samples_impl.py: src/lab_management_system_fastapi/impl/samples_impl.py
+  确认: lab 写面事务承载文件在位 (impl 层)
+
+[DIM-6] 判定: 成立 | 命令: git show <tag>:Dockerfile
+  saas Dockerfile EXPOSE 行: ['EXPOSE 5107']; 5107 在位
+  lab Dockerfile EXPOSE 行: ['EXPOSE 5207']; 5207 在位
+
+EXIT: 1

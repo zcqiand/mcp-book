@@ -1,0 +1,29 @@
+# lab/ch29 — 部署清单（第 29 章实装件）
+#
+# 单服务清单：本 server 无数据库依赖（演示数据内置内存），清单只编排一个服务——
+# 「依赖怎么进清单」在本章的答案是先让依赖声明诚实（Dockerfile 一行 RUN），
+# 再让运行配置可复现（env_file + healthcheck + 端口映射）。
+#
+# 与冻结仓部署链的对应关系：saas 仓走 CI build & push + VPS
+# deploy 脚本拉镜像（deploy/setup-vps.sh），本清单是随书仓教学面的单机等价形。
+services:
+  mcp-server:
+    build:
+      context: ../../..        # 构建上下文 = mcp-book 仓根（Dockerfile COPY 路径按仓根计）
+      dockerfile: lab/ch29/Dockerfile
+    image: lab-query:ch29
+    container_name: lab-query-ch29
+    ports:
+      - "8290:8290"            # 宿主:容器 同值（教学面端口；冻结仓 5107 为家族契约直接声明）
+    env_file:
+      - .env                   # 由 .env.example 复制后按需修改；key 集与进程读取面一致
+    healthcheck:
+      # TCP 层探活：端口有监听即健康（进程活+bind 成功）。不走 HTTP GET——
+      # /mcp 对不带 SSE Accept 头的 GET 返回 406（Not Acceptable），urllib 会把 4xx 当失败误报。
+      # 探活命令用镜像内自带的 python（slim 基底无 curl），依赖自足可复现。
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1', 8290), timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

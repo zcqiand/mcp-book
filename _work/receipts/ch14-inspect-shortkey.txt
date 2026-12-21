@@ -1,0 +1,27 @@
+=== ch14-inspect-shortkey 密钥长度补档回执 ===
+用途: E1 补档重跑——首跑 30 字节密钥告警读数被勘误重跑覆盖, 本探针补档留档;
+      同时录 32 字节零告警对照行(下限口径)
+实测日: 2026-12-17
+命令: cd code/mcp-book && .venv/Scripts/python.exe -X utf8 lab/ch14/_work/inspect_shortkey.py > ../../_work/receipts/ch14-inspect-shortkey.txt 2>&1
+环境: python 3.10.11 / pyjwt 2.15.1 (venv 实装 2.15.1, 与首跑同环境; >=2.10.1 满足)
+捕获方式: warnings.catch_warnings(record=True) 捕获实发告警对象, 类别与消息逐条打印
+受控声明: 演示密钥仅为本机 venv 实测用, 非生产密钥, 不对应双仓任何真实凭据——教学演示
+退出码: 0(全部断言通过, 见文末)
+
+=== 1 30 字节演示密钥(首跑形态复现)===
+key 长度: 30 字节(HS256 演示密钥, 低于 RFC 7518 §3.2 下限)
+encode/decode 往返: 完成(密文段省略, 读数只看告警面)
+实发告警读数:
+   InsecureKeyLengthWarning - The HMAC key is 30 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+   InsecureKeyLengthWarning - The HMAC key is 30 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+断言: 实发 2 条, 类别全部 InsecureKeyLengthWarning(jwt/api_jws.py:209 encode / :443 decode)
+
+=== 2 32 字节对照(下限口径, 零告警)===
+key 长度: 32 字节(达到 RFC 7518 §3.2 下限)
+encode/decode 往返: 完成
+实发告警读数: 0 条(对照口径=0)
+断言: 零告警成立
+
+=== 3 结论 ===
+R 密钥纪律: HS256 密钥 30 字节实发 InsecureKeyLengthWarning / 32 字节零告警
+  ——PyJWT 2.15.1 实装面; 与 inspect_auth.py 首跑勘误注记、清单 14-1 注释同轨

@@ -1,0 +1,85 @@
+W8 docstring 枚举补条后冒烟，2026-12-17
+========================================
+仓根: D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book
+命令: .venv/Scripts/python.exe -X utf8 lab/ch10/reconnect_exp/reconnect_check.py
+前置: 端口 8211 空闲已确认（netstat 无监听）
+判定: exit 0；STAGE-1 PASS（重连直呼成功，modern 口径无连接态需要恢复）；
+      STAGE-2 PASS（签发/续用/超时回收/显式终止四步读数齐全）；
+      STAGE-3 PASS（会话开设/超时回收/终止三类日志与客户端读数互证）。
+
+--- 完整输出 ---
+
+=== STAGE-0 启动实验 server（port=8211, session_idle_timeout=6.0）===
+STAGE-0> 端口 8211 就绪
+=== STAGE-1 现行口径（spec 2026-07-28）：裸探针 + SDK client 两连 ===
+--- RAW-MODERN 裸探针：modern 路由单次交换（对照 ch9 PROBE-C）---
+RAW-MODERN> 状态码: 200
+RAW-MODERN> Content-Type: application/json
+RAW-MODERN> mcp-session-id: None
+RAW-MODERN> 响应体首 160 字: {"jsonrpc":"2.0","id":1,"result":{"cacheScope":"private","resultType":"complete","tools":[{"description":"\u8fd4\u56de\u5168\u90e8\u5b9e\u9a8c\u5ba4\u7684\u6e05
+RAW-MODERN> 判读: 200 且无 mcp-session-id——modern 流量不建传输层会话
+--- CLIENT-1 首次连接：发起调用后断开 ---
+CLIENT-1> tools/list 共 2 个工具
+CLIENT-1> tools/call list_labs isError: False
+CLIENT-1> structuredContent: {"result": [{"lab_id": "LAB-001", "lab_name": "检测一室", "city": "北京"}, {"lab_id": "LAB-002", "lab_name
+CLIENT-1> 连接已断开（with 块退出，wire 上无 DELETE 可发）
+--- CLIENT-2 重连：直呼 tools/list 与 tools/call ---
+CLIENT-2> tools/call list_labs isError: False
+CLIENT-2> structuredContent: {"result": [{"lab_id": "LAB-001", "lab_name": "检测一室", "city": "北京"}, {"lab_id": "LAB-002", "lab_name
+CLIENT-2> tools/call get_test_records isError: False
+CLIENT-2> structuredContent: {"result": [{"record_id": "REC-001", "lab_name": "检测一室", "sample_code": "S-2024-0101", "item": "混凝土抗
+PASS> STAGE-1：重连直呼成功，modern 口径无连接态需要恢复
+=== STAGE-2 legacy 兼容路径对照（spec 2025-11-25 revision，全程标注）===
+--- LEGACY-INIT：握手期 initialize，签发 mcp-session-id ---
+LEGACY-INIT> 状态码: 200
+LEGACY-INIT> Content-Type: text/event-stream
+LEGACY-INIT> mcp-session-id: 0b2721959755494598e84ebcffb77b49
+LEGACY-INIT> 响应体首 160 字: event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"too
+LEGACY-INIT> 判读: 会话 id 已签发 0b27219597554945...
+--- IN-SESSION：同一连接内凭会话 id 直呼 tools/list ---
+IN-SESSION> 状态码: 200
+IN-SESSION> Content-Type: text/event-stream
+IN-SESSION> mcp-session-id: 0b2721959755494598e84ebcffb77b49
+IN-SESSION> 响应体首 160 字: event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"tools":[{"description":"返回全部实验室的清单（演示数据）。","inputSchema":{"properties":{},"type":"object","title":"list
+IN-SESSION> 判读: 200——会话内后续请求不再需要 initialize
+--- RECONNECT：新 TCP 连接凭同一会话 id 续用 ---
+RECONNECT> 状态码: 200
+RECONNECT> Content-Type: text/event-stream
+RECONNECT> mcp-session-id: 0b2721959755494598e84ebcffb77b49
+RECONNECT> 响应体首 160 字: event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"tools":[{"description":"返回全部实验室的清单（演示数据）。","inputSchema":{"properties":{},"type":"object","title":"list
+RECONNECT> 判读: 200——连接态存于 server 侧，重连即续用原会话
+--- IDLE-EXPIRE：静默 8 秒（空闲超时 6.0 秒）---
+IDLE-EXPIRE> 状态码: 404
+IDLE-EXPIRE> Content-Type: application/json
+IDLE-EXPIRE> mcp-session-id: None
+IDLE-EXPIRE> 响应体首 160 字: {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Session not found"}}
+IDLE-EXPIRE> 判读: 404——空闲超时后 server 已回收会话，客户端须重开
+--- RE-OPEN + DELETE：重开会话并显式终止 ---
+RE-OPEN> 状态码: 200
+RE-OPEN> Content-Type: text/event-stream
+RE-OPEN> mcp-session-id: 0b694ffc6a08421e9cd3c46c05348031
+RE-OPEN> 响应体首 160 字: event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"too
+RE-OPEN> 判读: 新会话 id 0b694ffc6a08421e...（与旧 id 不同）
+DELETE> 状态码: 200
+AFTER-DELETE> 状态码: 404
+AFTER-DELETE> Content-Type: application/json
+AFTER-DELETE> mcp-session-id: None
+AFTER-DELETE> 响应体首 160 字: {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Session not found"}}
+AFTER-DELETE> 判读: 404——DELETE 后同 id 立即失效
+PASS> STAGE-2：签发/续用/超时回收/显式终止四步读数齐全
+=== STAGE-3 受控关停 + server 侧日志互证 ===
+STAGE-3> 子进程退出码: 3 端口已释放: True
+SRVLOG> 「Created new transport with session ID」命中 2 行:
+SRVLOG> Created new transport with session ID: 0b2721959755494598e84ebcffb77b49
+SRVLOG> Created new transport with session ID: 0b694ffc6a08421e9cd3c46c05348031
+SRVLOG> 「idle timeout」命中 1 行:
+SRVLOG> Session 0b2721959755494598e84ebcffb77b49 idle timeout
+SRVLOG> 「Terminating session」命中 2 行:
+SRVLOG> Terminating session: 0b2721959755494598e84ebcffb77b49
+SRVLOG> Terminating session: 0b694ffc6a08421e9cd3c46c05348031
+PASS> STAGE-3：会话开设/超时回收/终止三类日志与客户端读数互证
+exit code: 0

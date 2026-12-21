@@ -1,0 +1,24 @@
+# 回执：ch10-lifecycle-run
+# 实测日：2026-12-17
+# 环境：Windows 11 Pro 10.0.22631 / mcp-book 仓 venv python 3.10.11
+# 版本口径：mcp==2.3.0（version-lock.json 冻结）/ MCP spec revision 2026-07-28
+# 命令：.venv/Scripts/python.exe lab/ch10/lifecycle_demo.py（mcp-book 仓根）
+# 说明：正文为该命令一次运行的完整转录（stdout+stderr 合流，顺序为管道落盘原貌）
+
+HTTP Request: POST http://127.0.0.1:8212/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8212/mcp "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:8212/mcp "HTTP/1.1 200 OK"
+=== STAGE-1 启动：拉起服务形态子进程 ===
+STAGE-1> 子进程 PID=12552，日志=C:\Users\Administrator\AppData\Local\Temp\tmppnk6lhhg.log
+STAGE-1> 端口 8212 就绪
+=== STAGE-2 常驻：SDK client 工具面检查 ===
+RESIDENT> tools/list 共 1 个工具
+RESIDENT> tools/call list_labs isError: False
+RESIDENT> structuredContent: {"result": [{"lab_id": "LAB-001", "lab_name": "检测一室", "city": "北京"}, {"lab_id": "LAB-002", "lab_name": "检测二室", "city": "
+=== STAGE-3 受控退出：CTRL_BREAK → 优雅关停 ===
+STAGE-3> 日志含「Application startup complete」: True
+STAGE-3> 日志含「Application shutdown complete」: True
+STAGE-3> 日志含「Finished server process」: True
+STAGE-3> 子进程退出码: 3 （Windows 信号投递实测读数）
+STAGE-3> 端口已释放: True
+PASS> 启动 / 常驻 / 受控退出全循环通过

@@ -1,0 +1,68 @@
+===== ch022 检测场景 prompt 模板集实测回执 =====
+date: 2026-12-17
+case repo: lab-management-system-fastapi @ v0.1.6-20261210（冻结快照只读摘录；演示数据非真实经营数据）
+python: 3.11.7（chapters/_work/verify-ch017/.venv）
+dep: mcp==2.3.0 / mcp-types==2.3.0（spec revision 2026-07-28）
+transport: streamable-http  port: 8230
+受控声明: server 进程由编排形态拉起，STAGE-5 发 CTRL_BREAK 受控退出并验证端口释放；退出码 0=全部断言通过
+---
+=== STAGE-0 启动实验 server（port=8230）===
+STAGE-0> 端口 8230 就绪
+=== STAGE-1 模板面清单：list_prompts ===
+P-LIST> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "lab-record-prompts", "version": ""}}, "ttlMs": 0, "cacheScope": "private", "prompts": [{"name": "register_brief", "description": "一句话检测登记需求展开成规范登记指令。", "arguments": [{"name": "request_note", "required": true}, {"name": "sample_id", "required": false}]}, {"name": "record_review", "description": "检测记录评审指令：按标准/指标/结果/判定四项逐项核对。", "arguments": [{"name": "record_id", "required": true}]}, {"name": "verdict_recheck", "description": "判定复核消息：user 提问 + assistant 框架的多消息形态。", "arguments": [{"name": "record_id", "required": true}]}], "resultType": "complete"}
+P-LIST> 判读: 必填/可选直接来自函数签名——带默认值即可选，读者零额外声明
+=== STAGE-2 三模板展开读数：原文 vs 展开后 messages 全文 ===
+BEFORE-CALL> 一句话需求原文: 帮我把这次抗压试验结果登记了，样品编号 S-2026-0101-01
+AFTER-EXPAND> messages[0].role: user
+AFTER-EXPAND> messages[0].content:
+检测记录登记指令（由一句话需求展开；原文：帮我把这次抗压试验结果登记了，样品编号 S-2026-0101-01）
+
+请按检测记录登记接口的契约必填字段逐项备料后提交登记：
+  1. sample_id：样品编号（由需求原文提供；缺省则先向登记人确认）。sample_id 为业务键，建后恒定，登记后不可通过更新修改。
+  2. parameter_code：检测参数编号，如 PM-CONCRETE-COMPRESS
+  3. standard_code：依据标准编号，如 ST-GB50081
+  4. requirement_code：指标要求编号，缺省时以 requirement 原文为准
+  5. requirement：指标要求原文，如「28d 抗压强度 ≥ 30.0 MPa（C30）」
+  6. result：实测结果，如「34.2 MPa」
+  7. verdict：判定结论（pass / fail；尚未判定可暂缺）
+第 2 至 7 项即检测记录的可更新字段全集（applyUpdate 口径，None 字段跳过）。
+登记成功后记录编号由系统生成，形态为 TR-<uuid4>，不可自行指定；
+契约必填校验层 400 前置，缺必填字段不会落库。
+AFTER-EXPAND> 判读: 一句话需求展开成七项备料指令，字段名与判定口径逐字取自 test_records_impl.py
+AFTER-REVIEW> messages[0].role: user
+AFTER-REVIEW> messages[0].content:
+检测记录评审指令（记录编号：TR-5c93b0d7-1a48-4f62-b3e8-2d91f6c04e57）
+
+请调取该检测记录，按以下顺序逐项核对并输出评审意见：
+  1. standard_code（依据标准编号）与 parameter_code（检测参数编号）是否配套；字段缺省即报「待补」，不要代填。
+  2. requirement_code（指标要求编号）与 requirement（指标要求原文）是否指向同一指标；编号缺省时以 requirement 原文为准。
+  3. result（实测结果）是否落在 requirement 的允许范围内。
+  4. verdict（判定结论）是否与核对结论一致。
+注意：他人租户的记录取不到——他人租户行 miss → 404，请回报「记录不存在」，不要重复提交。
+评审只出意见，不直接改数；确需修正走六字段更新（applyUpdate 口径）：
+parameter_code / standard_code / requirement_code / requirement / result / verdict，None 字段跳过；sample_id 不在更新列（业务键建后恒定）。
+AFTER-REVIEW> 判读: 评审四项核对顺序固定，miss 语义与更新口径进指令
+AFTER-RECHECK> messages[0].role: user
+AFTER-RECHECK> messages[0].content:
+检测记录 TR-2f8a1c4e-6b30-4d7a-9e15-8c04b7d92a10 的判定复核：verdict 判值是否成立？请给出复核结论与依据。
+AFTER-RECHECK> messages[1].role: assistant
+AFTER-RECHECK> messages[1].content:
+我按四步复核：第一步核对 standard_code 与 requirement_code 指向的标准与指标；第二步对照 result 与 requirement 的允许范围；第三步给出 verdict 判值建议（pass / fail）；第四步如需改判只走 set_verdict——该端点只改 verdict + updatedAt，其余字段不动；若请求体整体缺省，verdict 将被置 null（清空判定），改判前请确认这是预期动作。
+AFTER-RECHECK> 判读: 返回列表逐条成 message，role 可指定——对话式模板一次成段，改判口径（verdict 置 null 边界）进 assistant 框架
+=== STAGE-3 参数补全：completion/complete ===
+C-RECORD> wire: {"_meta": {"io.modelcontextprotocol/serverInfo": {"name": "lab-record-prompts", "version": ""}}, "completion": {"values": ["TR-2f8a1c4e-6b30-4d7a-9e15-8c04b7d92a10", "TR-5c93b0d7-1a48-4f62-b3e8-2d91f6c04e57"], "total": 2, "hasMore": false}, "resultType": "complete"}
+C-RECORD> 判读: prompt 引用补全命中，前缀过滤生效（hasMore=false）
+C-PREFIX> record_id 补全 values: ['TR-5c93b0d7-1a48-4f62-b3e8-2d91f6c04e57']
+C-PREFIX> 判读: 缩短前缀命中收窄到单条——补全是客户端填参辅助，不改变必填与否
+C-OTHER> request_note 补全 values: []
+C-OTHER> 判读: 补全处理器对不认识的参数返回空值，客户端侧静默降级
+=== STAGE-4 错误面 ===
+P-NOARG> 异常类型: MCPError code: -32603 message: Internal server error
+P-NOARG> 判读: 缺必填参数在 server 侧渲染期被拒，SDK 通用包装为 -32603 内部错误
+P-UNKNOWN> 异常类型: MCPError code: -32603 message: Internal server error
+P-UNKNOWN> 判读: 未知模板名同为 -32603——2.3.0 的 prompt 错误面两类失败同码
+=== STAGE-5 受控退出 ===
+STAGE-5> 端口已释放: True
+PASS> 模板面清单 / 三模板展开对照 / 参数补全 / 错误面 / 受控退出 全部通过
+
+退出码: 0

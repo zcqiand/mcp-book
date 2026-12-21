@@ -1,0 +1,56 @@
+INFO:     Started server process [7460]
+INFO:     Waiting for application startup.
+STARTUP> 绔彛灏辩华: False
+Traceback (most recent call last):
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_transports\default.py", line 98, in map_httpcore_exceptions
+    yield
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_transports\default.py", line 245, in handle_request
+    resp = self._pool.handle_request(req)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpcore2\_sync\connection_pool.py", line 242, in handle_request
+    raise exc from None
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpcore2\_sync\connection_pool.py", line 224, in handle_request
+    response = connection.handle_request(pool_request.request)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpcore2\_sync\connection.py", line 94, in handle_request
+    raise exc
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpcore2\_sync\connection.py", line 74, in handle_request
+    stream = self._connect(request)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpcore2\_sync\connection.py", line 117, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpcore2\_backends\sync.py", line 203, in connect_tcp
+    with map_exceptions(exc_map):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python310\lib\contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpcore2\_exceptions.py", line 17, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore2.ConnectError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\_work\scripts\ch10_probe_cancel_legacy.py", line 84, in <module>
+    asyncio.run(main())
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python310\lib\asyncio\runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python310\lib\asyncio\base_events.py", line 649, in run_until_complete
+    return future.result()
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\_work\scripts\ch10_probe_cancel_legacy.py", line 60, in main
+    r1 = http.post(URL, json=legacy_init, headers=headers)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_client.py", line 1204, in post
+    return self.request(
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_client.py", line 797, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_client.py", line 980, in send
+    response = self._send_handling_auth(
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_client.py", line 1008, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_client.py", line 1043, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_client.py", line 1076, in _send_single_request
+    response = transport.handle_request(request)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_transports\default.py", line 244, in handle_request
+    with map_httpcore_exceptions():
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python310\lib\contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\.venv\lib\site-packages\httpx2\_transports\default.py", line 115, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ConnectError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。

@@ -1,0 +1,12 @@
+=== run1 ===
+(a) cold_start_to_first_result = 0.73 s
+(b) get_test_records_single_call = 0.00 s
+(c) end_to_end_total = 0.87 s
+=== run2 ===
+(a) cold_start_to_first_result = 0.80 s
+(b) get_test_records_single_call = 0.00 s
+(c) end_to_end_total = 0.94 s
+=== run3 ===
+(a) cold_start_to_first_result = 0.77 s
+(b) get_test_records_single_call = 0.00 s
+(c) end_to_end_total = 0.91 s

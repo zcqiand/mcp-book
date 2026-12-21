@@ -1,0 +1,124 @@
+================================================================================
+ch33 CI 实测回执（宿主侧等效运行）
+项目 xr-know-027 / 随书仓 mcp-book / 日期 2026-12-21 / 执行臂：ch33 CI 实测臂
+================================================================================
+
+【0. 运行口径申报（如实）】
+本回执全部读数来自宿主侧等效运行，非 GitHub Actions 实跑。
+本机无 Docker/podman/WSL（四道验物在案），Actions 无法本地执行，
+禁装 act/容器方案（用户既定降级口径）。等效方式：在仓根按 ci.yml
+步骤顺序逐条手工执行同一命令，记录真实命令、真实退出码、真实输出。
+未使用任何预估数字。
+
+【1. 对象仓与交付件】
+仓：D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book\
+新增交付件：
+  .github/workflows/ci.yml            （6 步：checkout → setup-python 3.10.11
+                                        → pip 钉版工具链 → ruff → mypy → pytest；
+                                        Step 3-6 阻塞级，注释内标明）
+  lab/ch33/gate_demo.py               （被守护模块：JSON-RPC 2.0 错误负载构造器
+                                        + 请求 id 规范化；零第三方依赖）
+  lab/ch33/tests/{conftest,test_gate_demo}.py  （pytest 最小面，6 用例）
+  lab/ch33/README.md                  （门禁语义 + 本地等效复跑方法）
+  lab/ch33/.gitignore                 （_work/ 等过程件不入库）
+git 状态复核：仅新增 untracked .github/ 与 lab/ch33/，既有文件零改动；
+本臂未执行任何 git commit（用户侧动作）。
+
+【2. 环境实查（pip show / --version 实读）】
+python    3.10.11   （C:\Users\Administrator\AppData\Local\Programs\Python\Python310
+                     —— 与书稿口径钉版 3.10.11 逐字一致，无需安装）
+ruff      0.15.21   （与 [RUFF-PIN] 钉版一致，无需安装）
+mypy      1.20.2 (compiled: yes)（与钉版一致，无需安装）
+pytest    9.2.0     （Python310 与 anaconda3 两套环境实查一致）
+环境归属备注（如实）：ruff/mypy 二进制挂 anaconda3 基环境（Python 3.11.7），
+pytest 经 `python -m` 走 Python310 3.10.11——宿主为混装环境，工具链版本
+逐一实查均等于钉版值，故未触发补装；CI 侧由 setup-python 3.10.11 +
+pip 钉版安装提供等价工具链。pip 代理清空+阿里云镜像配方本次未动用
+（无需安装即已满足钉版）。
+pytest 面现状（如实）：全仓唯一可 collect 测试面为 lab/ch21（3 文件），
+依赖本机 embedded-postgres:54321 + 冻结 tag src 绝对路径 + conftest 声明
+的 pytest==9.1.1/pytest-asyncio==1.5.0/mcp==2.3.0 冻结口径（宿主 anaconda
+实查 mcp=1.28.1、pytest=9.2.0，与冻结口径不符）——故 ci.yml 的 pytest
+步骤如实指向本章新建的 lab/ch33/tests（零依赖 6 用例），不杜撰
+「全仓测试通过」口径；ch21 面不在 CI，README 已注明原因。
+
+【3. 全仓首轮基线（红灯判定的客观依据，全部实测）】
+ruff check .
+  → Found 167 errors. EXIT=1
+    明细：E402×126（各章 lab「sys.path 注入」单文件交付模式系统性产物）、
+    F541×17、E741×11、F401×10、E702×2、F841×1
+mypy .
+  → ch03/ch06 smoke_test.py 同名模块冲突（duplicate module），检查中断
+    EXIT=2（布局性，非代码质量）
+python -X utf8 -m pytest lab --collect-only -q
+  → ModuleNotFoundError: No module named 'sqlalchemy'（Python310 侧），
+    3 个 collection error（ch03/ch06/ch21）中断
+    EXIT=2（原始输出存 lab/ch33/_work/baseline-pytest-collect.txt）
+结论：全仓三道门不具备直接变绿条件，ci.yml 门禁范围如实钉在 lab/ch33，
+理由与数字已在 ci.yml 注释、lab/ch33/README、本回执三处同口径留档。
+
+【4. 第 1 轮·基线绿（范围 lab/ch33，宿主侧按 ci.yml 步骤顺序）】
+Step4  ruff check lab/ch33
+  → All checks passed!  EXIT=0
+Step5  mypy lab/ch33
+  → Success: no issues found in 3 source files  EXIT=0
+Step6  python -X utf8 -m pytest lab/ch33/tests -v
+  → collected 6 items / 6 passed in 0.03s  EXIT=0
+（原始输出存 lab/ch33/_work/round1-baseline.txt）
+
+【5. 第 2 轮·红灯（临时副本 lab/ch33/_work/redgreen/，正式区零触碰）】
+三处声明式演示违例（注入脚本 inject_violations.py，确定性、可 --restore）：
+  V1 [RUFF-RED]   gate_demo.py 加未使用的 import json          → F401
+  V2 [MYPY-RED]   测试追加 float 实参调用 jsonrpc_error(..., 1.5) → arg-type
+  V3 [PYTEST-RED] 断言翻转 normalize_request_id("42")==42 → ==43
+Step4  ruff check lab/ch33/_work/redgreen
+  → F401 `json` imported but unused ... redgreen\gate_demo.py:12:8
+    Found 1 error.  EXIT=1
+Step5  mypy lab/ch33/_work/redgreen
+  → test_gate_demo.py:51: error: Argument 3 to "jsonrpc_error" has
+    incompatible type "float"; expected "int | str | None"  [arg-type]
+    Found 1 error in 1 file (checked 3 source files)  EXIT=1
+Step6  python -X utf8 -m pytest lab/ch33/_work/redgreen/tests -v
+  → assert 42 == 43 → FAILED
+    1 failed, 6 passed in 0.08s  EXIT=1
+三道门各咬中各自违例类，互不遮蔽（mypy 抓住了 pytest 运行时放行的
+float——type 门独立价值的一手证据）。
+（原始输出存 lab/ch33/_work/round2-red.txt）
+
+【6. 第 3 轮·绿灯（--restore 修复三处违例后复跑）】
+Step4  ruff check lab/ch33/_work/redgreen  → All checks passed!  EXIT=0
+Step5  mypy lab/ch33/_work/redgreen        → Success: no issues in 3 files  EXIT=0
+Step6  pytest lab/ch33/_work/redgreen/tests → 6 passed in 0.03s  EXIT=0
+正式区复核：ruff check lab/ch33 --exclude _work → All checks passed! EXIT=0
+（原始输出存 lab/ch33/_work/round3-green.txt）
+
+【7. ci.yml 与本地步骤对应关系】
+ci.yml Step1 checkout     ↔ 本地不适用（对象即工作副本）
+ci.yml Step2 setup-python ↔ 本地 python 3.10.11（版本逐字一致）
+ci.yml Step3 pip 钉版安装 ↔ 本地 pip show 实查（ruff 0.15.21/mypy 1.20.2/
+                            pytest 9.2.0 全等于钉版，未触发安装）
+ci.yml Step4 ruff check lab/ch33      ↔ 逐字同命令
+ci.yml Step5 mypy lab/ch33            ↔ 逐字同命令
+ci.yml Step6 pytest lab/ch33/tests -v ↔ 逐字同命令
+差异申报：Ubuntu↔Windows 差异仅限路径分隔与 UTF-8 缺省（本地已带
+-X utf8 保险）；三道门语义与退出码契约无差异。
+
+【8. 复现步骤】
+1) cd D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-027\code\mcp-book
+2) 版本实查：python --version / ruff --version / mypy --version /
+   python -m pytest --version（须等于第 2 节读数）
+3) 绿轮：ruff check lab/ch33 && mypy lab/ch33 &&
+   python -X utf8 -m pytest lab/ch33/tests -v（期望三连 exit 0）
+4) 红轮：python -X utf8 lab/ch33/_work/inject_violations.py 注入三处违例
+   后复跑三道门（期望三连 exit 1，读数同第 5 节）
+5) 修复轮：python -X utf8 lab/ch33/_work/inject_violations.py --restore
+   复跑三道门（期望三连 exit 0，读数同第 6 节）
+注意：第 4/5 步只动 _work/redgreen/ 临时副本，正式件零触碰。
+
+【9. 过程件清单（均不入库，lab/ch33/_work/）】
+inject_violations.py / redgreen/（临时副本）/ round1-baseline.txt /
+round2-red.txt / round3-green.txt / baseline-pytest-collect.txt
+
+================================================================================
+回执完。三轮读数全部真实执行所得，无任何预估数字。
+================================================================================

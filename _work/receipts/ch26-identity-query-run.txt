@@ -1,0 +1,40 @@
+=== 身份查询 tools 实验（第 26 章实装件）===
+mcp==2.3.0 / spec revision 2026-07-28 / 传输 streamable-http
+vuln server: http://127.0.0.1:8260/mcp  / fixed server: http://127.0.0.1:8261/mcp
+受控环境：内存演示数据 / 仅监听 127.0.0.1 / 令牌与密钥均为内置演示值
+字段口径：演示数据镜像冻结仓 v0.1.9-20261102 entities.py 身份域字段面
+STAGE-0> 演示令牌已签发：tenant_a（demo-client-a）/ tenant_b（demo-client-b），HS256 演示密钥
+=== STAGE-0 启动双 server（vuln=8260 / fixed=8261）===
+STAGE-0> vuln server 端口 8260 就绪
+STAGE-0> fixed server 端口 8261 就绪
+=== STAGE-1 立危：vuln server（工具面自报租户 + 整行返回）===
+S1> tenant_a 令牌调 naive_query_users(tenant_id=tenant_b) → 返回 2 行： ['SU-B-001', 'SU-B-002']
+S1> 行内敏感字段外泄： ['password_hash']
+PASS> 立危读数成立：跨租户混行与敏感字段外泄两维泄漏同框
+=== STAGE-2 堵漏面：fixed server（上下文过滤 + 安全投影白名单）===
+S2> query_users() → 返回 2 行： ['SU-A-001', 'SU-A-002']
+S2> query_applications() → 返回 2 行： ['app-a-001', 'app-a-002']
+S2> query_tokens() → 返回 2 行： ['tok-a-001', 'tok-a-002']
+S2> whoami() → {'tenant_key': 'tenant_a', 'client_id': 'demo-client-a'}
+S2> tools/list：query_users 输入面 properties = {}
+S2> tools/list：query_applications 输入面 properties = {}
+S2> tools/list：query_tokens 输入面 properties = {}
+PASS> 堵漏读数成立：本租户行 + 白名单投影 + 输入面零租户参数
+=== STAGE-3 再攻被拒：同一令牌带伪造参数逐个打三类工具 ===
+S3> query_users(tenant_id=tenant_b) → 分派形态: ok
+S3> query_applications(tenant_id=tenant_b) → 分派形态: ok
+S3> query_tokens(tenant_id=tenant_b) → 分派形态: ok
+PASS> 再攻被拒：三类工具租户指名入口全部封死，读数恒为本租户行
+=== STAGE-4 双态分立与逐请求隔离 ===
+S4a> S4a-vuln 无令牌 tools/list → 状态码 401
+S4a> S4a-fixed 无令牌 tools/list → 状态码 401
+S4b> 坏令牌（篡改签名）→ 状态码 401
+S4c> tenant_b 令牌调 query_users() → 返回 2 行： ['SU-B-001', 'SU-B-002']
+S4c> tenant_b 令牌调 query_applications() → 返回 1 行： ['app-b-001']
+S4c> tenant_b 令牌调 query_tokens() → 返回 1 行： ['tok-b-001']
+S4d> 同一连接三连读 whoami → [('tenant_a', 'demo-client-a'), ('tenant_b', 'demo-client-b'), ('tenant_a', 'demo-client-a')]
+PASS> 双态分立（401 vs 过滤）成立，逐请求隔离三连读无串
+=== STAGE-5 受控退出 ===
+STAGE-5> 端口 8260 已释放: True  / 端口 8261 已释放: True
+PASS> 立危 / 堵漏 / 再攻被拒 / 双态分立+隔离 / 受控退出 全部通过
+退出码：0
